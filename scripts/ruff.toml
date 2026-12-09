@@ -1,0 +1,3 @@
+# Applies to the tooling in scripts/ only. Ruff uses the nearest config file.
+line-length = 120
+target-version = "py311"

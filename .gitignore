@@ -1,0 +1,21 @@
+# Generated tooling
+.tools/
+.venv/
+venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+
+# Secrets and local config: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+local/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

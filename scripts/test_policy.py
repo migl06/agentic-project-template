@@ -1,0 +1,328 @@
+"""Repository policy tests. They apply to the template and to every project created from it.
+
+They turn the rules in AGENTS.md and docs/github-settings.md into executable checks:
+pinned actions, least privilege, timeouts, concurrency, consistent agent rule files,
+and a ruleset that matches the CI job names.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SKIP_DIRS = {".git", ".tools", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache", ".ruff_cache"}
+FORBIDDEN_SECRET_PATTERNS = (
+    r"\$\{\{[^}]*\bsecrets\.(?!GITHUB_TOKEN\b)",  # ${{ secrets.NAME }}
+    r"\$\{\{[^}]*\bsecrets\[",  # ${{ secrets['NAME'] }}
+    r"toJSON\(\s*secrets\s*\)",  # dumps every secret
+    r"(?m)^\s*secrets:\s*inherit\b",  # passes every secret to a called workflow
+)
+
+
+def load_yaml(path: Path) -> dict[str, Any]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(data, dict), f"{path} must be a YAML mapping"
+    return data
+
+
+def triggers(workflow: dict[Any, Any]) -> dict[str, Any]:
+    """PyYAML reads the key `on` as boolean True; accept both spellings."""
+    raw = workflow.get("on", workflow.get(True))
+    if isinstance(raw, str):
+        return {raw: None}
+    if isinstance(raw, list):
+        return {name: None for name in raw}
+    assert isinstance(raw, dict), "workflow has no triggers"
+    return raw
+
+
+def all_uses(workflow: dict[str, Any]) -> list[str]:
+    found: list[str] = []
+    for job in workflow["jobs"].values():
+        if "uses" in job:
+            found.append(job["uses"])
+        found.extend(step["uses"] for step in job.get("steps", []) if "uses" in step)
+    return found
+
+
+def text_files() -> list[Path]:
+    files: list[Path] = []
+    for path in ROOT.rglob("*"):
+        if path.is_file() and not (set(path.relative_to(ROOT).parts) & SKIP_DIRS):
+            files.append(path)
+    return files
+
+
+class WorkflowPolicyTests(unittest.TestCase):
+    def test_there_are_workflows(self) -> None:
+        self.assertTrue(WORKFLOWS, "no workflows found")
+
+    def test_every_workflow_sets_minimal_permissions(self) -> None:
+        for path in WORKFLOWS:
+            with self.subTest(workflow=path.name):
+                workflow = load_yaml(path)
+                self.assertIn("permissions", workflow, "top-level `permissions` is required")
+                for name, job in workflow["jobs"].items():
+                    perms = job.get("permissions", workflow["permissions"])
+                    self.assertNotIn(perms, ("write-all", "read-all"), f"job {name}")
+                    if isinstance(perms, dict):
+                        writes = {scope for scope, level in perms.items() if level == "write"}
+                        self.assertLessEqual(writes, {"security-events", "issues"}, f"job {name} requests {writes}")
+
+    def test_every_job_has_a_timeout(self) -> None:
+        for path in WORKFLOWS:
+            for name, job in load_yaml(path)["jobs"].items():
+                with self.subTest(workflow=path.name, job=name):
+                    self.assertIn("timeout-minutes", job)
+                    self.assertLessEqual(job["timeout-minutes"], 60)
+
+    def test_every_workflow_has_a_concurrency_group(self) -> None:
+        for path in WORKFLOWS:
+            with self.subTest(workflow=path.name):
+                workflow = load_yaml(path)
+                self.assertTrue(
+                    "concurrency" in workflow or all("concurrency" in j for j in workflow["jobs"].values()),
+                    "set `concurrency` at workflow level (or on every job)",
+                )
+
+    def test_every_action_is_pinned_to_a_commit_sha(self) -> None:
+        for path in WORKFLOWS:
+            for ref in all_uses(load_yaml(path)):
+                with self.subTest(workflow=path.name, uses=ref):
+                    if ref.startswith("./"):
+                        continue
+                    self.assertIn("@", ref)
+                    self.assertRegex(ref.split("@", 1)[1], SHA_RE)
+
+    def test_no_pull_request_target(self) -> None:
+        for path in WORKFLOWS:
+            with self.subTest(workflow=path.name):
+                self.assertNotIn("pull_request_target", triggers(load_yaml(path)))
+
+    def test_no_secrets_besides_the_default_token(self) -> None:
+        for path in WORKFLOWS:
+            text = path.read_text(encoding="utf-8")
+            for pattern in FORBIDDEN_SECRET_PATTERNS:
+                with self.subTest(workflow=path.name, pattern=pattern):
+                    self.assertNotRegex(text, pattern)
+
+    def test_secret_patterns_catch_violations_and_ignore_prose(self) -> None:
+        violations = (
+            "env:\n  TOKEN: ${{ secrets.DEPLOY_KEY }}",
+            "with: { token: '${{ secrets['PAT'] }}' }",
+            "run: echo '${{ toJSON(secrets) }}'",
+            "jobs:\n  call:\n    uses: ./.github/workflows/x.yml\n    secrets: inherit",
+        )
+        allowed = (
+            "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+            "# Do not add production secrets here; use the copilot environment, never repository secrets.",
+        )
+        for sample in violations:
+            with self.subTest(violation=sample):
+                self.assertTrue(any(re.search(p, sample) for p in FORBIDDEN_SECRET_PATTERNS))
+        for sample in allowed:
+            with self.subTest(allowed=sample):
+                self.assertFalse(any(re.search(p, sample) for p in FORBIDDEN_SECRET_PATTERNS))
+
+    def test_checkouts_do_not_persist_credentials(self) -> None:
+        for path in WORKFLOWS:
+            for name, job in load_yaml(path)["jobs"].items():
+                for step in job.get("steps", []):
+                    if str(step.get("uses", "")).startswith("actions/checkout@"):
+                        with self.subTest(workflow=path.name, job=name):
+                            self.assertEqual(step.get("with", {}).get("persist-credentials"), False)
+
+    def test_ci_runs_on_merge_group_and_has_a_gate(self) -> None:
+        ci = load_yaml(ROOT / ".github" / "workflows" / "ci.yml")
+        self.assertIn("merge_group", triggers(ci))
+        self.assertIn("pull_request", triggers(ci))
+        self.assertIn("ci-gate", ci["jobs"])
+        self.assertEqual(set(ci["jobs"]["ci-gate"]["needs"]), {"lint", "typecheck", "test"})
+
+    def test_copilot_setup_steps_is_one_minimal_job(self) -> None:
+        workflow = load_yaml(ROOT / ".github" / "workflows" / "copilot-setup-steps.yml")
+        self.assertEqual(list(workflow["jobs"]), ["copilot-setup-steps"])
+        job = workflow["jobs"]["copilot-setup-steps"]
+        self.assertEqual(job["permissions"], {"contents": "read"})
+        self.assertLessEqual(job["timeout-minutes"], 59)
+        allowed_keys = {"runs-on", "permissions", "steps", "services", "snapshot", "timeout-minutes", "env", "name"}
+        self.assertLessEqual(set(job), allowed_keys, "Copilot ignores other job settings")
+
+
+class AgentRuleFileTests(unittest.TestCase):
+    def read(self, relative: str) -> str:
+        return (ROOT / relative).read_text(encoding="utf-8")
+
+    def test_agents_md_is_short_and_complete(self) -> None:
+        text = self.read("AGENTS.md")
+        self.assertLessEqual(len(text.splitlines()), 120, "AGENTS.md must stay short")
+        for heading in (
+            "Project",
+            "Architecture",
+            "Commands",
+            "Coding standards",
+            "Security",
+            "Boundaries",
+            "Known pitfalls",
+        ):
+            self.assertRegex(text, rf"(?m)^## {heading}$")
+        for command in ("make setup", "make lint", "make typecheck", "make test", "make ci"):
+            self.assertIn(command, text)
+
+    def test_other_agent_files_only_point_to_agents_md(self) -> None:
+        claude = self.read("CLAUDE.md")
+        self.assertIn("@AGENTS.md", claude)
+        self.assertLessEqual(len(claude.splitlines()), 6)
+        gemini = self.read("GEMINI.md")
+        self.assertIn("AGENTS.md", gemini)
+        self.assertLessEqual(len(gemini.splitlines()), 6)
+        copilot = self.read(".github/copilot-instructions.md")
+        self.assertIn("AGENTS.md", copilot)
+        self.assertLessEqual(len(copilot), 4000, "Copilot code review reads only the first 4000 characters")
+
+    def test_agents_md_commands_exist_in_makefile(self) -> None:
+        makefile = self.read("Makefile")
+        for target in re.findall(r"`make ([a-z-]+)`", self.read("AGENTS.md")):
+            with self.subTest(target=target):
+                self.assertRegex(makefile, rf"(?m)^{target}:")
+
+    def test_path_specific_instructions_have_apply_to(self) -> None:
+        files = sorted((ROOT / ".github" / "instructions").glob("*.instructions.md"))
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(file=path.name):
+                self.assertRegex(path.read_text(encoding="utf-8"), r'(?s)\A---\napplyTo: ".+?"\n---\n')
+
+    def test_ai_review_and_merge_rules_are_stated(self) -> None:
+        agents = self.read("AGENTS.md")
+        self.assertRegex(agents, r"never approve or merge")
+        self.assertRegex(agents, r"AI review is advisory")
+        self.assertRegex(self.read(".github/copilot-instructions.md"), r"Never approve")
+
+
+class SkillTests(unittest.TestCase):
+    LOCATIONS = (".agents/skills", ".github/skills", ".claude/skills")
+
+    def test_skill_copies_are_identical(self) -> None:
+        canonical = ROOT / ".agents" / "skills" / "project-bootstrap"
+        reference = {p.relative_to(canonical): p.read_bytes() for p in canonical.rglob("*") if p.is_file()}
+        self.assertIn(Path("SKILL.md"), reference)
+        for location in self.LOCATIONS[1:]:
+            with self.subTest(location=location):
+                copy = ROOT / location / "project-bootstrap"
+                found = {p.relative_to(copy): p.read_bytes() for p in copy.rglob("*") if p.is_file()}
+                self.assertEqual(found, reference, "run `make sync-skills`")
+
+    def test_skill_frontmatter_is_valid(self) -> None:
+        for location in self.LOCATIONS:
+            with self.subTest(location=location):
+                text = (ROOT / location / "project-bootstrap" / "SKILL.md").read_text(encoding="utf-8")
+                match = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
+                self.assertIsNotNone(match, "SKILL.md needs YAML frontmatter")
+                assert match is not None
+                meta = yaml.safe_load(match.group(1))
+                self.assertEqual(meta["name"], "project-bootstrap")
+                self.assertRegex(meta["name"], SKILL_NAME_RE)
+                self.assertTrue(0 < len(meta["description"]) <= 1024)
+                self.assertLessEqual(len(text.splitlines()), 500)
+
+
+class GitHubConfigTests(unittest.TestCase):
+    def test_codeowners_covers_critical_paths(self) -> None:
+        text = (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
+        for path in (
+            "/.github/",
+            "/.github/workflows/",
+            "/.github/dependabot.yml",
+            "/.github/CODEOWNERS",
+            "/AGENTS.md",
+            "/CLAUDE.md",
+            "/GEMINI.md",
+            "/.agents/",
+            "/SECURITY.md",
+            "/scripts/ruleset-main.json",
+        ):
+            with self.subTest(path=path):
+                self.assertRegex(text, rf"(?m)^{re.escape(path)}\s+@\S+")
+
+    def test_dependabot_updates_github_actions(self) -> None:
+        config = load_yaml(ROOT / ".github" / "dependabot.yml")
+        self.assertEqual(config["version"], 2)
+        ecosystems = {u["package-ecosystem"] for u in config["updates"]}
+        self.assertIn("github-actions", ecosystems)
+        for update in config["updates"]:
+            self.assertIn("schedule", update)
+
+    def test_issue_forms(self) -> None:
+        agent_task = load_yaml(ROOT / ".github" / "ISSUE_TEMPLATE" / "agent-task.yml")
+        ids = {item.get("id") for item in agent_task["body"] if item["type"] != "markdown"}
+        self.assertLessEqual({"goal", "acceptance", "constraints", "out-of-scope", "anchors"}, ids)
+        required = {
+            item["id"]
+            for item in agent_task["body"]
+            if item["type"] != "markdown" and item.get("validations", {}).get("required")
+        }
+        self.assertLessEqual({"goal", "acceptance"}, required)
+        bug = load_yaml(ROOT / ".github" / "ISSUE_TEMPLATE" / "bug-report.yml")
+        self.assertTrue(bug["body"])
+        config = load_yaml(ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml")
+        self.assertIs(config["blank_issues_enabled"], False)
+
+    def test_ruleset_matches_the_ci_and_the_governance_rules(self) -> None:
+        ruleset = json.loads((ROOT / "scripts" / "ruleset-main.json").read_text(encoding="utf-8"))
+        script = (ROOT / "scripts" / "apply-github-settings.sh").read_text(encoding="utf-8")
+        self.assertIn(f'ruleset_name="{ruleset["name"]}"', script, "script and ruleset must use the same name")
+        self.assertEqual(ruleset["target"], "branch")
+        self.assertEqual(ruleset["enforcement"], "active")
+        self.assertEqual(ruleset["conditions"]["ref_name"]["include"], ["~DEFAULT_BRANCH"])
+        rules = {rule["type"]: rule.get("parameters", {}) for rule in ruleset["rules"]}
+        for required_type in ("deletion", "non_fast_forward", "pull_request", "required_status_checks"):
+            self.assertIn(required_type, rules)
+        pr = rules["pull_request"]
+        self.assertGreaterEqual(pr["required_approving_review_count"], 1)
+        for flag in ("dismiss_stale_reviews_on_push", "require_code_owner_review", "require_last_push_approval"):
+            self.assertIs(pr[flag], True, flag)
+        ci_jobs = set(load_yaml(ROOT / ".github" / "workflows" / "ci.yml")["jobs"])
+        contexts = {check["context"] for check in rules["required_status_checks"]["required_status_checks"]}
+        self.assertTrue(contexts)
+        self.assertLessEqual(contexts, ci_jobs | {"Analyze (actions)"})
+        for actor in ruleset["bypass_actors"]:
+            self.assertEqual(actor["bypass_mode"], "pull_request", "bypass must stay limited to pull requests")
+            self.assertNotEqual(actor["actor_type"], "Integration", "agents and apps must never bypass the ruleset")
+
+    def test_changelog_follows_keep_a_changelog(self) -> None:
+        text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("keepachangelog.com", text)
+        self.assertRegex(text, r"(?m)^## \[Unreleased\]$")
+
+
+class BootstrapStateTests(unittest.TestCase):
+    def test_no_placeholders_left_after_bootstrap(self) -> None:
+        meta = json.loads((ROOT / ".template-meta.json").read_text(encoding="utf-8"))
+        if not meta["bootstrap"]["completed"]:
+            self.skipTest("bootstrap not completed (expected in the template itself)")
+        marker = "TODO" + "(bootstrap)"
+        leftovers = []
+        for path in text_files():
+            relative = path.relative_to(ROOT).as_posix()
+            if relative.startswith((".agents/", ".github/skills/", ".claude/skills/")) or relative.endswith(".py"):
+                continue
+            try:
+                if marker in path.read_text(encoding="utf-8"):
+                    leftovers.append(relative)
+            except UnicodeDecodeError:
+                continue
+        self.assertEqual(leftovers, [], "unresolved bootstrap placeholders")
+
+
+if __name__ == "__main__":
+    unittest.main()
