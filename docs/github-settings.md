@@ -3,11 +3,13 @@
 `scripts/apply-github-settings.sh` applies what the GitHub API allows. Everything else is a manual step below.
 
 ```bash
-scripts/apply-github-settings.sh --dry-run   # show every change first
-scripts/apply-github-settings.sh             # apply (add --mark-template in the template repository)
+scripts/apply-github-settings.sh --dry-run                  # show every change first
+scripts/apply-github-settings.sh --skip-ruleset             # everything except the ruleset (add --mark-template in the template repository)
+scripts/apply-github-settings.sh                            # then the ruleset, which blocks direct pushes to the default branch
 ```
 
 Run it after the first push, once CI has run on `main`: the ruleset requires the `ci-gate` check, and a check that has never reported cannot be selected.
+Apply the ruleset last. From then on, every change to `main` needs a pull request.
 
 ## Automated by the script
 

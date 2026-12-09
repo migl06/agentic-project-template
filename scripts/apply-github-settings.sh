@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Apply repository governance and security settings with the GitHub CLI. Idempotent.
 # Needs admin rights on the repository and `gh auth login` with the `repo` scope.
-# Usage: scripts/apply-github-settings.sh [--repo OWNER/NAME] [--mark-template] [--dry-run]
+# Usage: scripts/apply-github-settings.sh [--repo OWNER/NAME] [--mark-template] [--skip-ruleset] [--dry-run]
 #   --repo           target repository (default: the repository of the current directory)
 #   --mark-template  also mark the repository as a GitHub template repository
+#   --skip-ruleset   apply everything except the branch ruleset (apply that last, it blocks direct pushes)
 #   --dry-run        print every change without applying it
 # Steps that need a plan or feature the account does not have are reported as FAILED and listed
 # in docs/github-settings.md as manual steps. The script exits 1 if any step failed.
@@ -11,6 +12,7 @@ set -euo pipefail
 
 repo=""
 mark_template=false
+skip_ruleset=false
 dry_run=false
 failures=()
 
@@ -18,8 +20,9 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --repo) repo="${2:?--repo needs OWNER/NAME}"; shift 2 ;;
     --mark-template) mark_template=true; shift ;;
+    --skip-ruleset) skip_ruleset=true; shift ;;
     --dry-run) dry_run=true; shift ;;
-    -h | --help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -98,15 +101,19 @@ for label in "agent-task|0E8A16|Well-scoped task for a coding agent" \
 done
 
 # --- Repository ruleset ----------------------------------------------------
-ruleset_file="$root/scripts/ruleset-main.json"
-ruleset_name="main-protection" # must equal "name" in ruleset-main.json (checked by scripts/test_policy.py)
-existing_id="$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$ruleset_name\") | .id" 2>/dev/null || true)"
-if [ -n "$existing_id" ]; then
-  step "Ruleset '$ruleset_name': update (id $existing_id)" \
-    api -X PUT "repos/$repo/rulesets/$existing_id" --input "$ruleset_file"
+if $skip_ruleset; then
+  echo "SKIPPED  Ruleset (--skip-ruleset)"
 else
-  step "Ruleset '$ruleset_name': create" \
-    api -X POST "repos/$repo/rulesets" --input "$ruleset_file"
+  ruleset_file="$root/scripts/ruleset-main.json"
+  ruleset_name="main-protection" # must equal "name" in ruleset-main.json (checked by scripts/test_policy.py)
+  existing_id="$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$ruleset_name\") | .id" 2>/dev/null || true)"
+  if [ -n "$existing_id" ]; then
+    step "Ruleset '$ruleset_name': update (id $existing_id)" \
+      api -X PUT "repos/$repo/rulesets/$existing_id" --input "$ruleset_file"
+  else
+    step "Ruleset '$ruleset_name': create" \
+      api -X POST "repos/$repo/rulesets" --input "$ruleset_file"
+  fi
 fi
 
 echo
