@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-09
+
+### Added
+
+- Agent rule files: `AGENTS.md` as the single source of truth, pointers in `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md`,
+  and a path-specific example in `.github/instructions/`.
+- `project-bootstrap` skill with a 90-day template freshness check, an interview, file generation, and setup of
+  GitHub Spec Kit, OpenSpec or BMAD-METHOD.
+- Base CI (lint, type check, test, `ci-gate`, `merge_group`), CodeQL, a Copilot cloud agent sandbox, and a quarterly read-only template check.
+- Issue forms for agent tasks and bugs, a pull request template, CODEOWNERS, Dependabot configuration, a read-only agentic workflow example.
+- Repository ruleset and a settings script, with a checklist for steps that cannot be automated.
+- `CONTRIBUTING.md`, `SECURITY.md`, `ARCHITECTURE.md` placeholders, and policy tests that enforce the security rules in CI.
+
+[Unreleased]: https://github.com/migl06/agentic-project-template/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/migl06/agentic-project-template/releases/tag/v1.0.0
