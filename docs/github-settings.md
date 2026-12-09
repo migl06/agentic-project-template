@@ -15,7 +15,7 @@ Apply the ruleset last. From then on, every change to `main` needs a pull reques
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Ruleset `main-protection` on the default branch | Pull request required; 1 approval; stale approvals dismissed on push; approval of the latest push required; code owner review required; threads resolved; required check `ci-gate` from GitHub Actions on an up-to-date branch; CodeQL results (high or higher) block; no force push; no deletion; linear history; squash or rebase only | No direct pushes and no self-merge, by humans or agents |
+| Ruleset `main-protection` on the default branch | Pull request required; 1 approval; stale approvals dismissed on push; approval of the latest push required; code owner review required; threads resolved; required check `ci-gate` from GitHub Actions on an up-to-date branch; CodeQL results (high or higher) block; Copilot code review requested on every push (advisory); no force push; no deletion; linear history; squash or rebase only | No direct pushes and no self-merge, by humans or agents |
 | Ruleset bypass | Repository admins, **only through a pull request** | See "Bypass" below |
 | Secret scanning and push protection | enabled | Block leaked credentials before they land |
 | Dependabot alerts and security updates | enabled | CVE fixes arrive as pull requests |
@@ -32,7 +32,7 @@ Apply the ruleset last. From then on, every change to `main` needs a pull reques
 | Setting | Where | Note |
 | --- | --- | --- |
 | Merge queue | Ruleset, "Require merge queue" | Only for repositories owned by an organization (public), or Enterprise Cloud (private). `ci.yml` already listens to `merge_group`, so enabling it later needs no workflow change. |
-| Copilot code review | Settings, Copilot, Code review, and the ruleset option to request it automatically | Needs a Copilot plan. Copilot only leaves comments; it never approves. Do not add it, or any bot, as a required reviewer or bypass actor. |
+| Copilot code review | The ruleset already requests it. Check Settings, Copilot, Code review | Takes effect only where your Copilot plan includes code review. Copilot only leaves comments; it never approves or merges. Do not add it, or any bot, as a required reviewer or bypass actor. |
 | Copilot cloud agent environment | Settings, Environments, create `copilot` | Store agent credentials here only. No production secrets. Review the agent firewall allowlist. |
 | Secret scanning, push protection, code scanning in a **private** repository | Settings, Advanced Security | Free for public repositories only. Private repositories need GitHub Secret Protection and Code Security. The script reports FAILED there. |
 | Signed commits | Ruleset, "Require signed commits" | Optional. Turn it on if every contributor signs. |
