@@ -1,0 +1,24 @@
+# Critical paths. The repository ruleset requires a review from a code owner for every change here.
+# Deliberately no catch-all `*` line: ordinary code needs one approval, not an owner.
+# Replace @migl06 with your user or team. Later matching lines take precedence.
+
+/.github/                          @migl06
+/.github/workflows/                @migl06
+/.github/dependabot.yml            @migl06
+/.github/CODEOWNERS                @migl06
+/.github/copilot-instructions.md   @migl06
+/.github/instructions/             @migl06
+/.github/skills/                   @migl06
+/.agents/                          @migl06
+/.claude/                          @migl06
+
+/AGENTS.md                         @migl06
+/CLAUDE.md                         @migl06
+/GEMINI.md                         @migl06
+
+/SECURITY.md                       @migl06
+/Makefile                          @migl06
+/tools/                            @migl06
+/scripts/ruleset-main.json         @migl06
+/scripts/apply-github-settings.sh  @migl06
+/.template-meta.json               @migl06

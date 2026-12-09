@@ -1,0 +1,56 @@
+version: 2
+
+# Active in the template: keeps the SHA-pinned actions and the pinned lint tooling current.
+# Template for new projects: copy one of the commented blocks at the bottom for each package ecosystem the project uses.
+#
+# Supply-chain defaults used below:
+#   cooldown        wait before proposing a brand-new release (most compromised releases are yanked within days)
+#   groups          one pull request per ecosystem and update type instead of one per package
+#   open-pull-requests-limit  keeps the review queue small
+# Security updates (CVE fixes) ignore cooldown and schedule; enable them in the repository settings.
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    groups:
+      lint-tooling:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  # TODO(bootstrap): enable the project's ecosystem(s) and delete the rest.
+  #
+  # - package-ecosystem: npm            # also pnpm and yarn
+  #   directory: /
+  #   schedule:
+  #     interval: weekly
+  #   cooldown:
+  #     default-days: 7
+  #     semver-major-days: 30
+  #   groups:
+  #     minor-and-patch:
+  #       update-types: [minor, patch]
+  #   open-pull-requests-limit: 5
+  #
+  # Other values for package-ecosystem: pip, uv, gomod, cargo, maven, gradle, composer, nuget, bundler, mix,
+  # pub, swift, terraform, docker, docker-compose, devcontainers, gitsubmodule, bun, helm.

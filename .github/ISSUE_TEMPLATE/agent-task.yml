@@ -1,0 +1,64 @@
+name: Agent task
+description: A well-scoped task for a coding agent (Copilot, Claude Code, Codex, ...) or a human
+title: "[Task]: "
+labels: ["agent-task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write for a reader with no context. The agent only knows this issue and `AGENTS.md`.
+        Tasks that fit into one pull request (roughly 300 changed lines or fewer) give the best results.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is true after this task, and why does it matter? One or two sentences.
+      placeholder: "Users can reset their password by email, so support tickets for locked accounts drop."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Measurable statements. Each one must be verifiable by a command or an observable result.
+      value: |
+        - [ ] <criterion 1: observable result or measurable threshold>
+        - [ ] <criterion 2>
+        - [ ] `make ci` passes
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Technical, performance, compatibility and security requirements the solution must respect.
+      placeholder: "Python 3.13 only. No new dependencies. Response time under 200 ms at p95."
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What the agent must not touch or change (files, APIs, behavior, dependencies).
+      placeholder: "Do not change the public API. Do not touch anything under .github/."
+  - type: textarea
+    id: anchors
+    attributes:
+      label: Code anchors
+      description: Where the work starts. Use paths and symbol names, not prose.
+      placeholder: |
+        - src/auth/session.py: `create_session()`
+        - tests/test_auth.py
+  - type: textarea
+    id: verification
+    attributes:
+      label: How to verify
+      description: The commands to run and the expected result.
+      placeholder: "make test. Expected: the new tests in tests/test_reset.py pass."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed secrets, tokens and personal data from this issue.
+          required: true
+        - label: The task fits into one pull request.
+          required: true
