@@ -1,0 +1,42 @@
+{
+  "description": "Files the project-adopt skill may add to an existing repository. Paths are relative to the template root; a directory means every file below it. The new project's existing files are never overwritten.",
+  "groups": {
+    "agent-rules": {
+      "description": "Rules for coding agents: AGENTS.md as the source, pointers for Claude Code, Gemini CLI and Copilot, one path-specific example",
+      "paths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        ".github/copilot-instructions.md",
+        ".github/instructions"
+      ]
+    },
+    "collaboration": {
+      "description": "Issue forms, pull request template, code owners, contributing and security policy, architecture placeholder",
+      "paths": [
+        ".github/ISSUE_TEMPLATE",
+        ".github/pull_request_template.md",
+        ".github/CODEOWNERS",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+        "ARCHITECTURE.md"
+      ]
+    },
+    "automation": {
+      "description": "Dependabot, CodeQL and the Copilot cloud agent sandbox. These start from the template's tooling and must be adapted to the project's stack",
+      "paths": [
+        ".github/dependabot.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/copilot-setup-steps.yml"
+      ]
+    },
+    "governance": {
+      "description": "Branch ruleset and the script that applies repository security settings",
+      "paths": [
+        "scripts/ruleset-main.json",
+        "scripts/apply-github-settings.sh",
+        "docs/github-settings.md"
+      ]
+    }
+  }
+}

@@ -21,6 +21,11 @@ REQUIRED_FILES = (
     ".github/copilot-instructions.md",
     ".github/instructions/tests.instructions.md",
     ".github/skills/project-bootstrap/SKILL.md",
+    ".github/skills/project-adopt/SKILL.md",
+    ".agents/skills/project-adopt/SKILL.md",
+    ".claude/skills/project-adopt/SKILL.md",
+    "scripts/adopt.py",
+    "scripts/adopt-manifest.json",
     ".agents/skills/project-bootstrap/SKILL.md",
     ".claude/skills/project-bootstrap/SKILL.md",
     ".github/agentic-workflows/readonly-issue-triage.md",
@@ -135,6 +140,67 @@ class DocsTests(unittest.TestCase):
         for target in re.findall(r"\]\((?!https?:|#|mailto:)([^)#]+)", text):
             with self.subTest(target=target):
                 self.assertTrue((ROOT / Path(target)).exists(), target)
+
+
+class AdoptManifestTests(unittest.TestCase):
+    def test_sync_script_lists_exactly_the_shipped_skills(self) -> None:
+        script = (ROOT / "scripts" / "sync-skills.sh").read_text(encoding="utf-8")
+        match = re.search(r"^SKILLS=\((.*?)\)$", script, re.MULTILINE)
+        self.assertIsNotNone(match)
+        assert match is not None
+        listed = sorted(match.group(1).split())
+        canonical = sorted(p.name for p in (ROOT / ".agents" / "skills").iterdir() if p.is_dir())
+        self.assertEqual(canonical, listed, "a skill in .agents/skills is not in the sync allowlist, or the reverse")
+
+    def setUp(self) -> None:
+        self.groups = json.loads((ROOT / "scripts" / "adopt-manifest.json").read_text(encoding="utf-8"))["groups"]
+        self.paths = [path for group in self.groups.values() for path in group["paths"]]
+
+    def test_every_manifest_path_exists_in_the_template(self) -> None:
+        for path in self.paths:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).exists())
+
+    def test_template_only_files_are_never_adopted(self) -> None:
+        meta = json.loads((ROOT / ".template-meta.json").read_text(encoding="utf-8"))
+        forbidden = set(meta["template_only_paths"]) | {
+            ".template-meta.json",
+            "CHANGELOG.md",
+            "LICENSE",
+            "README.md",
+            "SETUP.md",
+            "Makefile",
+        }
+        for path in self.paths:
+            with self.subTest(path=path):
+                self.assertNotIn(path, forbidden)
+                self.assertFalse(
+                    path.startswith((".agents/", ".github/skills/", ".claude/skills/", "tools/")),
+                    "no skills or tooling",
+                )
+
+    def test_adopt_skill_uses_only_real_script_flags(self) -> None:
+        text = (ROOT / ".agents" / "skills" / "project-adopt" / "SKILL.md").read_text(encoding="utf-8")
+        adopt = (ROOT / "scripts" / "adopt.py").read_text(encoding="utf-8")
+        settings = (ROOT / "scripts" / "apply-github-settings.sh").read_text(encoding="utf-8")
+        flag = r"--[a-z][a-z-]*"
+        in_adopt_commands: set[str] = set()
+        alone: set[str] = set()
+        for span in re.findall(r"`([^`\n]+)`", text):
+            if "adopt.py" in span:
+                in_adopt_commands.update(re.findall(flag, span))
+            elif re.fullmatch(flag, span):
+                alone.add(span)
+        self.assertTrue({"--target", "--apply", "--groups", "--owner"} <= in_adopt_commands | alone)
+        for name in sorted(in_adopt_commands):
+            with self.subTest(command_flag=name):
+                self.assertIn(f'"{name}"', adopt)
+        for name in sorted(alone - {"--help"}):
+            with self.subTest(flag=name):
+                self.assertTrue(f'"{name}"' in adopt or name in settings, "flag belongs to neither script")
+        for group in self.groups:
+            with self.subTest(group=group):
+                self.assertIn(f"`{group}`", text, "every manifest group must be explained in the skill")
 
 
 if __name__ == "__main__":

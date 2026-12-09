@@ -6,13 +6,28 @@
   "last_checked": "2026-12-09",
   "check_interval_days": 90,
   "tracked_upstreams": {
-    "spec-kit": { "repo": "github/spec-kit", "reviewed_version": "v1.4.9" },
-    "openspec": { "repo": "Fission-AI/OpenSpec", "reviewed_version": "v2.3.0" },
-    "bmad-method": { "repo": "bmad-code-org/BMAD-METHOD", "reviewed_version": "v7.2.1" },
-    "gh-aw": { "repo": "github/gh-aw", "reviewed_version": "v1.4.8" }
+    "spec-kit": {
+      "repo": "github/spec-kit",
+      "reviewed_version": "v1.4.9"
+    },
+    "openspec": {
+      "repo": "Fission-AI/OpenSpec",
+      "reviewed_version": "v2.3.0"
+    },
+    "bmad-method": {
+      "repo": "bmad-code-org/BMAD-METHOD",
+      "reviewed_version": "v7.2.1"
+    },
+    "gh-aw": {
+      "repo": "github/gh-aw",
+      "reviewed_version": "v1.4.8"
+    }
   },
   "tracked_standards": {
-    "agents-md": { "repo": "agentsmd/agents.md", "reviewed_commit_date": "2026-09-10" }
+    "agents-md": {
+      "repo": "agentsmd/agents.md",
+      "reviewed_commit_date": "2026-09-10"
+    }
   },
   "bootstrap": {
     "completed": false,
@@ -20,9 +35,15 @@
     "sdd_framework": null
   },
   "template_only_paths": [
+    ".agents/skills/project-adopt",
+    ".claude/skills/project-adopt",
+    ".github/skills/project-adopt",
     ".github/workflows/quarterly-template-check.yml",
+    "scripts/adopt-manifest.json",
+    "scripts/adopt.py",
     "scripts/quarterly_check.py",
     "scripts/template_age.py",
+    "scripts/test_adopt.py",
     "scripts/test_quarterly_check.py",
     "scripts/test_template_age.py",
     "scripts/test_template_only.py"

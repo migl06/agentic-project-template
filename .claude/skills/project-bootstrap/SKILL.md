@@ -137,7 +137,7 @@ Record the choice in `.template-meta.json` (`bootstrap.sdd_framework`: `spec-kit
 
 ## Phase 6: Clean up and verify
 
-1. Read `template_only_paths` in `.template-meta.json`, show the list and, after a yes, delete those files (`git rm`). Offer to delete `SETUP.md` too.
+1. Read `template_only_paths` in `.template-meta.json`, show the list and, after a yes, delete those files (`git rm -r`; this includes the `project-adopt` skill, which is only for retrofitting existing repositories). Offer to delete `SETUP.md` too.
    Ask whether to keep `.github/agentic-workflows/` (an inactive example). Keep the project-bootstrap skill so the bootstrap can be re-run; mention that the user can delete it.
 2. Set `bootstrap.completed` to true and `bootstrap.completed_at` to today in `.template-meta.json`.
 3. Run `make ci` and `make check-skills`. Run `grep -rn "TODO(bootstrap)" . --exclude-dir=.git --exclude-dir=.tools --exclude-dir=skills`. Both must come back clean.

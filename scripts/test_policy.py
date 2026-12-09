@@ -209,31 +209,53 @@ class AgentRuleFileTests(unittest.TestCase):
         self.assertRegex(self.read(".github/copilot-instructions.md"), r"Never approve")
 
 
+def synced_skills() -> tuple[str, ...]:
+    """The skills `scripts/sync-skills.sh` manages and that exist in this checkout (framework skills are not ours)."""
+    script = (ROOT / "scripts" / "sync-skills.sh").read_text(encoding="utf-8")
+    match = re.search(r"^SKILLS=\((.*?)\)$", script, re.MULTILINE)
+    assert match is not None, "SKILLS=(...) not found in sync-skills.sh"
+    return tuple(name for name in match.group(1).split() if (ROOT / ".agents" / "skills" / name).is_dir())
+
+
 class SkillTests(unittest.TestCase):
     LOCATIONS = (".agents/skills", ".github/skills", ".claude/skills")
+    SKILLS = synced_skills()
 
     def test_skill_copies_are_identical(self) -> None:
-        canonical = ROOT / ".agents" / "skills" / "project-bootstrap"
-        reference = {p.relative_to(canonical): p.read_bytes() for p in canonical.rglob("*") if p.is_file()}
-        self.assertIn(Path("SKILL.md"), reference)
-        for location in self.LOCATIONS[1:]:
-            with self.subTest(location=location):
-                copy = ROOT / location / "project-bootstrap"
-                found = {p.relative_to(copy): p.read_bytes() for p in copy.rglob("*") if p.is_file()}
-                self.assertEqual(found, reference, "run `make sync-skills`")
+        for skill in self.SKILLS:
+            canonical = ROOT / ".agents" / "skills" / skill
+            reference = {p.relative_to(canonical): p.read_bytes() for p in canonical.rglob("*") if p.is_file()}
+            self.assertIn(Path("SKILL.md"), reference)
+            for location in self.LOCATIONS[1:]:
+                with self.subTest(skill=skill, location=location):
+                    copy = ROOT / location / skill
+                    found = {p.relative_to(copy): p.read_bytes() for p in copy.rglob("*") if p.is_file()}
+                    self.assertEqual(found, reference, "run `make sync-skills`")
 
     def test_skill_frontmatter_is_valid(self) -> None:
-        for location in self.LOCATIONS:
-            with self.subTest(location=location):
-                text = (ROOT / location / "project-bootstrap" / "SKILL.md").read_text(encoding="utf-8")
-                match = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
-                self.assertIsNotNone(match, "SKILL.md needs YAML frontmatter")
-                assert match is not None
-                meta = yaml.safe_load(match.group(1))
-                self.assertEqual(meta["name"], "project-bootstrap")
-                self.assertRegex(meta["name"], SKILL_NAME_RE)
-                self.assertTrue(0 < len(meta["description"]) <= 1024)
-                self.assertLessEqual(len(text.splitlines()), 500)
+        for skill in self.SKILLS:
+            for location in self.LOCATIONS:
+                with self.subTest(skill=skill, location=location):
+                    text = (ROOT / location / skill / "SKILL.md").read_text(encoding="utf-8")
+                    match = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
+                    self.assertIsNotNone(match, "SKILL.md needs YAML frontmatter")
+                    assert match is not None
+                    meta = yaml.safe_load(match.group(1))
+                    self.assertEqual(meta["name"], skill)
+                    self.assertRegex(meta["name"], SKILL_NAME_RE)
+                    self.assertTrue(0 < len(meta["description"]) <= 1024)
+                    self.assertLessEqual(len(text.splitlines()), 500)
+
+    def test_skills_only_reference_files_that_exist(self) -> None:
+        for skill in self.SKILLS:
+            base = ROOT / ".agents" / "skills" / skill
+            text = (base / "SKILL.md").read_text(encoding="utf-8")
+            for ref in re.findall(r"`(references/[\w./-]+)`", text):
+                with self.subTest(skill=skill, reference=ref):
+                    self.assertTrue((base / ref).is_file())
+            for script in re.findall(r"\$TEMPLATE/(scripts/[\w./-]+)", text):
+                with self.subTest(skill=skill, script=script):
+                    self.assertTrue((ROOT / script).is_file())
 
 
 class GitHubConfigTests(unittest.TestCase):
