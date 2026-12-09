@@ -7,7 +7,7 @@
 # Usage: scripts/sync-skills.sh [--check]
 set -euo pipefail
 
-SKILLS=(project-bootstrap)
+SKILLS=(project-bootstrap project-adopt)
 TARGET_DIRS=(.github/skills .claude/skills)
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,8 +17,9 @@ status=0
 for skill in "${SKILLS[@]}"; do
   source_dir="$root/.agents/skills/$skill"
   if [ ! -d "$source_dir" ]; then
-    echo "Missing .agents/skills/$skill" >&2
-    exit 1
+    # Template-only skills (project-adopt) are deleted by the bootstrap in new projects.
+    echo "Skipping $skill: not in .agents/skills"
+    continue
   fi
   for target_dir in "${TARGET_DIRS[@]}"; do
     target="$root/$target_dir/$skill"

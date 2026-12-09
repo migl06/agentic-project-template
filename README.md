@@ -12,12 +12,33 @@ path from first idea to finished code with AI coding agents.
 2. Open the new repository in your coding agent and run the `project-bootstrap` skill (see [SETUP.md](SETUP.md)).
 3. Answer the questions. The agent fills in the project files, sets up CI, and initializes a spec-driven framework.
 
+## Already have a project?
+
+A template can only create a new repository, so existing projects use the `project-adopt` skill instead. It adds the
+template's files to the project you are in, merges the agent files you already have into `AGENTS.md`, and audits your CI. It never overwrites a
+file, never touches GitHub settings without a yes, and does not push.
+
+1. Get the template once: `git clone https://github.com/migl06/agentic-project-template ~/agentic-project-template`.
+2. Open your project in your coding agent and ask: "Read `~/agentic-project-template/.agents/skills/project-adopt/SKILL.md` and follow it for this repository."
+   Claude Code users can install it once with `ln -s ~/agentic-project-template/.agents/skills/project-adopt ~/.claude/skills/project-adopt` and run `/project-adopt`.
+3. Review the dry run, answer the interview, review the commits on the new `chore/adopt-agentic-template` branch.
+
+The deterministic part is a script you can also run yourself. It is a dry run unless you pass `--apply`, and it refuses a repository with uncommitted changes:
+
+```sh
+python3 ~/agentic-project-template/scripts/adopt.py --target . --owner @your-handle           # show what would happen
+python3 ~/agentic-project-template/scripts/adopt.py --target . --owner @your-handle --apply   # create the missing files
+```
+
+Files that already exist and differ are reported as `CONFLICT` and left alone; the skill merges them with you. What may be added is listed in [scripts/adopt-manifest.json](scripts/adopt-manifest.json).
+
 ## What you get
 
 | Area | Contents |
 | --- | --- |
 | Agent rules | [AGENTS.md](AGENTS.md) as the single source of truth, thin pointers in `CLAUDE.md`, `GEMINI.md` and [.github/copilot-instructions.md](.github/copilot-instructions.md), a path-specific example in [.github/instructions/](.github/instructions/) |
 | Guided start | The [project-bootstrap skill](.agents/skills/project-bootstrap/SKILL.md): freshness check, interview, file generation, framework setup |
+| Existing projects | The [project-adopt skill](.agents/skills/project-adopt/SKILL.md) and [scripts/adopt.py](scripts/adopt.py): add what is missing, merge what exists, never overwrite |
 | Spec-driven development | Initializes [GitHub Spec Kit](https://github.com/github/spec-kit) (default), [OpenSpec](https://github.com/Fission-AI/OpenSpec) or [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) through their current CLIs |
 | CI | One [Makefile](Makefile) for local and CI runs; lint, type check and test jobs behind a single `ci-gate`; `merge_group` support; CodeQL |
 | Agent sandbox | [copilot-setup-steps.yml](.github/workflows/copilot-setup-steps.yml): one job, read-only token, fixed timeout |

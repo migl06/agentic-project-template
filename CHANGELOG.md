@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `project-adopt` skill and `scripts/adopt.py` to bring an existing repository onto the template standards: dry run by default,
+  creates only missing files, never overwrites, refuses a dirty working tree. Includes a Makefile wrapper and a CI audit checklist.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
