@@ -12,6 +12,8 @@
 ## Commits and pull requests
 
 - English, imperative subject of at most 72 characters ("Add retry to the upload client"). Add a body only when the reason is not obvious.
+- An architecture change, a new dependency or an API or schema change adds one decision record in `docs/decisions/` in the same pull request
+  ([how](docs/decisions/README.md)). CI fails a change to `ARCHITECTURE.md` without one.
 - Keep pull requests small and focused. Update tests, docs and `CHANGELOG.md` (under `[Unreleased]`) in the same pull request.
 
 ## Working with AI agents

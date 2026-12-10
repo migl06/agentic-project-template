@@ -35,6 +35,8 @@ TODO(bootstrap): language and version, formatter, naming, error handling, loggin
 - Change only what the task requires. No drive-by refactors.
 - Add or update a test for every behavior change. A bug fix starts with a failing test.
 - Use existing dependencies. Ask before adding a new one.
+- An architecture change, a new dependency or an API or schema change adds one decision record in `docs/decisions/` in the same pull request
+  (see its README). CI fails a change to `ARCHITECTURE.md` without one.
 
 ## Spec-driven workflow
 
