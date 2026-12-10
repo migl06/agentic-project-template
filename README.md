@@ -1,7 +1,8 @@
 # agentic-project-template
 
-A GitHub template repository for new software projects. It gives you a clean, secure engineering baseline and a guided
-path from first idea to finished code with AI coding agents.
+A GitHub template repository for software projects, new or existing. New projects start from the template; existing ones adopt it
+with the `project-adopt` skill. It gives you a clean, secure engineering baseline and a guided path from first idea to finished
+code with AI coding agents.
 
 [![CI](https://github.com/migl06/agentic-project-template/actions/workflows/ci.yml/badge.svg)](https://github.com/migl06/agentic-project-template/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/migl06/agentic-project-template/actions/workflows/codeql.yml/badge.svg)](https://github.com/migl06/agentic-project-template/actions/workflows/codeql.yml)
