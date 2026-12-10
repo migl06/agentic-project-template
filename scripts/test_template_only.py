@@ -54,6 +54,7 @@ REQUIRED_FILES = (
     "scripts/check_decisions.py",
     "scripts/apply-github-settings.sh",
     "scripts/ruleset-main.json",
+    "scripts/ruleset-main-team.json",
 )
 
 

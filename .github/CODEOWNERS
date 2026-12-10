@@ -20,5 +20,6 @@
 /Makefile                          @migl06
 /tools/                            @migl06
 /scripts/ruleset-main.json         @migl06
+/scripts/ruleset-main-team.json    @migl06
 /scripts/apply-github-settings.sh  @migl06
 /.template-meta.json               @migl06

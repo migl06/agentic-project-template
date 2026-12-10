@@ -61,7 +61,7 @@ Work through these one at a time and commit each as its own change.
    Their old text stays in git history. Tell the user where agent-specific rules went.
 2. **Commands through `make`.** The template's rule is "agents use `make`". If the project has no Makefile, create the wrapper in `references/makefile-wrapper.md`. If it has one, add only the missing targets (`setup`, `lint`, `typecheck`, `test`, `build`, `ci`) as thin wrappers around the project's real commands. Do not rename existing targets.
 3. **CI.** Do not replace existing workflows. Audit each against `references/workflow-audit.md`, show the findings as a table (file, finding, fix, risk) and apply only what the user approves, one commit per workflow.
-   The ruleset requires one aggregate check. Add a `ci-gate` job that `needs` the existing jobs (see the audit file), or change the `context` in `scripts/ruleset-main.json` to the project's real check name.
+   The ruleset requires one aggregate check. Add a `ci-gate` job that `needs` the existing jobs (see the audit file), or change the `context` in `scripts/ruleset-main.json` and `scripts/ruleset-main-team.json` to the project's real check name.
 4. **Automation files** came from the template's own tooling. Adapt them:
    `.github/dependabot.yml`: delete the `pip` block for `/tools` (no such directory here) and enable the project's ecosystems.
    `.github/workflows/copilot-setup-steps.yml`: replace the Python setup and `make setup` step with the project's toolchain and dependency install; remove `cache-dependency-path: tools/requirements.txt`; keep one job named `copilot-setup-steps`, `contents: read`, timeout at most 59, no secrets.

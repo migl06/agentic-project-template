@@ -39,4 +39,4 @@ Aggregate job (`ci-gate`): add it to the workflow whose jobs must pass, listing 
 ```
 
 If the project's CI has several workflows, put the gate in the one that runs on every pull request, or use the real check name of
-the main job as the `context` in `scripts/ruleset-main.json`. A required check that never reports blocks every merge.
+the main job as the `context` in `scripts/ruleset-main.json` and `scripts/ruleset-main-team.json`. A required check that never reports blocks every merge.

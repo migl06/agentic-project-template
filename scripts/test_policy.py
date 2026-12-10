@@ -8,7 +8,11 @@ and a ruleset that matches the CI job names.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
@@ -19,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+RULESET_FILES = {"solo": "ruleset-main.json", "team": "ruleset-main-team.json"}
 SKIP_DIRS = {".git", ".tools", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache", ".ruff_cache"}
 FORBIDDEN_SECRET_PATTERNS = (
     r"\$\{\{[^}]*\bsecrets\.(?!GITHUB_TOKEN\b)",  # ${{ secrets.NAME }}
@@ -272,6 +277,7 @@ class GitHubConfigTests(unittest.TestCase):
             "/.agents/",
             "/SECURITY.md",
             "/scripts/ruleset-main.json",
+            "/scripts/ruleset-main-team.json",
         ):
             with self.subTest(path=path):
                 self.assertRegex(text, rf"(?m)^{re.escape(path)}\s+@\S+")
@@ -299,27 +305,100 @@ class GitHubConfigTests(unittest.TestCase):
         config = load_yaml(ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml")
         self.assertIs(config["blank_issues_enabled"], False)
 
+    def ruleset(self, profile: str) -> dict[str, Any]:
+        data = json.loads((ROOT / "scripts" / RULESET_FILES[profile]).read_text(encoding="utf-8"))
+        assert isinstance(data, dict)
+        return data
+
     def test_ruleset_matches_the_ci_and_the_governance_rules(self) -> None:
-        ruleset = json.loads((ROOT / "scripts" / "ruleset-main.json").read_text(encoding="utf-8"))
         script = (ROOT / "scripts" / "apply-github-settings.sh").read_text(encoding="utf-8")
-        self.assertIn(f'ruleset_name="{ruleset["name"]}"', script, "script and ruleset must use the same name")
-        self.assertEqual(ruleset["target"], "branch")
-        self.assertEqual(ruleset["enforcement"], "active")
-        self.assertEqual(ruleset["conditions"]["ref_name"]["include"], ["~DEFAULT_BRANCH"])
-        rules = {rule["type"]: rule.get("parameters", {}) for rule in ruleset["rules"]}
-        for required_type in ("deletion", "non_fast_forward", "pull_request", "required_status_checks"):
-            self.assertIn(required_type, rules)
-        pr = rules["pull_request"]
-        self.assertGreaterEqual(pr["required_approving_review_count"], 1)
-        for flag in ("dismiss_stale_reviews_on_push", "require_code_owner_review", "require_last_push_approval"):
-            self.assertIs(pr[flag], True, flag)
         ci_jobs = set(load_yaml(ROOT / ".github" / "workflows" / "ci.yml")["jobs"])
-        contexts = {check["context"] for check in rules["required_status_checks"]["required_status_checks"]}
-        self.assertTrue(contexts)
-        self.assertLessEqual(contexts, ci_jobs | {"Analyze (actions)"})
-        for actor in ruleset["bypass_actors"]:
-            self.assertEqual(actor["bypass_mode"], "pull_request", "bypass must stay limited to pull requests")
-            self.assertNotEqual(actor["actor_type"], "Integration", "agents and apps must never bypass the ruleset")
+        for profile in RULESET_FILES:
+            with self.subTest(profile=profile):
+                ruleset = self.ruleset(profile)
+                self.assertIn(f'ruleset_name="{ruleset["name"]}"', script, "script and ruleset must use the same name")
+                self.assertEqual(ruleset["target"], "branch")
+                self.assertEqual(ruleset["enforcement"], "active")
+                self.assertEqual(ruleset["conditions"]["ref_name"]["include"], ["~DEFAULT_BRANCH"])
+                rules = {rule["type"]: rule.get("parameters", {}) for rule in ruleset["rules"]}
+                for required_type in ("deletion", "non_fast_forward", "pull_request", "required_status_checks"):
+                    self.assertIn(required_type, rules)
+                pr = rules["pull_request"]
+                self.assertGreaterEqual(pr["required_approving_review_count"], 1)
+                for flag in (
+                    "dismiss_stale_reviews_on_push",
+                    "require_code_owner_review",
+                    "require_last_push_approval",
+                ):
+                    self.assertIs(pr[flag], True, flag)
+                contexts = {check["context"] for check in rules["required_status_checks"]["required_status_checks"]}
+                self.assertTrue(contexts)
+                self.assertLessEqual(contexts, ci_jobs | {"Analyze (actions)"})
+                for actor in ruleset["bypass_actors"]:
+                    self.assertEqual(actor["bypass_mode"], "pull_request", "bypass must stay limited to pull requests")
+                    self.assertNotEqual(
+                        actor["actor_type"], "Integration", "agents and apps must never bypass the ruleset"
+                    )
+
+    def test_solo_profile_keeps_the_admin_bypass_through_pull_requests(self) -> None:
+        self.assertEqual(
+            self.ruleset("solo")["bypass_actors"],
+            [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}],
+        )
+
+    def test_team_profile_has_no_bypass_actor(self) -> None:
+        self.assertEqual(
+            self.ruleset("team")["bypass_actors"], [], "the team profile must not let anyone bypass the ruleset"
+        )
+
+    def test_team_profile_differs_from_solo_only_in_the_bypass(self) -> None:
+        solo = self.ruleset("solo")
+        team = self.ruleset("team")
+        solo.pop("bypass_actors")
+        team.pop("bypass_actors")
+        self.assertEqual(team, solo, "keep both ruleset files in step; only `bypass_actors` may differ")
+
+    def run_settings_script(self, *args: str) -> subprocess.CompletedProcess[str]:
+        """Run apply-github-settings.sh with a stub `gh` that always fails, so nothing leaves the machine."""
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "gh"
+            stub.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            stub.chmod(0o755)
+            env = {**os.environ, "PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}"}
+            return subprocess.run(
+                [str(ROOT / "scripts" / "apply-github-settings.sh"), *args],
+                capture_output=True,
+                text=True,
+                env=env,
+                check=False,
+            )
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is not installed")
+    def test_settings_script_applies_the_chosen_profile(self) -> None:
+        for profile, expected in (("solo", "ruleset-main.json"), ("team", "ruleset-main-team.json")):
+            with self.subTest(profile=profile):
+                result = self.run_settings_script("--repo", "example/none", "--dry-run", "--profile", profile)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Profile:    {profile}", result.stdout)
+                self.assertRegex(result.stdout, rf"--input \S*/scripts/{re.escape(expected)}\b")
+        default = self.run_settings_script("--repo", "example/none", "--dry-run")
+        self.assertIn("Profile:    solo", default.stdout, "solo stays the default")
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is not installed")
+    def test_settings_script_rejects_an_unknown_profile(self) -> None:
+        result = self.run_settings_script("--repo", "example/none", "--dry-run", "--profile", "everyone")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown profile", result.stderr)
+
+    def test_settings_doc_states_the_permissions_of_every_agent_type(self) -> None:
+        text = (ROOT / "docs" / "github-settings.md").read_text(encoding="utf-8")
+        section = text.split("## Agent permissions", 1)[1].split("\n## ", 1)[0]
+        for agent in ("Copilot", "Claude Code", "Codex", "Gemini CLI"):
+            with self.subTest(agent=agent):
+                row = next((line for line in section.splitlines() if line.startswith(f"| {agent}")), "")
+                self.assertTrue(row, f"no table row for {agent}")
+                self.assertEqual(row.count("|"), 6, "reads, writes, pull requests and secrets need a cell each")
+        self.assertRegex(section, r"(?i)never .*personal admin token")
 
     def test_changelog_follows_keep_a_changelog(self) -> None:
         text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

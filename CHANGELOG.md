@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `project-adopt` skill and `scripts/adopt.py` to bring an existing repository onto the template standards: dry run by default,
   creates only missing files, never overwrites, refuses a dirty working tree. Includes a Makefile wrapper and a CI audit checklist.
 
+- Team permission profile: `scripts/apply-github-settings.sh --profile team` applies `scripts/ruleset-main-team.json` (same rules, no bypass actor, one independent
+  approval). `docs/github-settings.md` describes both profiles and what each agent type (Copilot, Claude Code, Codex, Gemini CLI) may read, write and reach.
+  The solo profile is unchanged and stays the default.
+
 ### Changed
 
 - README intro and `SETUP.md` say that the template covers existing projects too (`project-adopt` skill).
