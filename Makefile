@@ -9,6 +9,7 @@ TOOLS      := .tools
 VENV_BIN   := $(TOOLS)/venv/bin
 TOOLS_BIN  := $(TOOLS)/bin
 STAMP      := $(TOOLS)/.stamp
+LOGS       := $(TOOLS)/logs
 PATH       := $(abspath $(TOOLS_BIN)):$(abspath $(VENV_BIN)):$(PATH)
 export PATH
 
@@ -28,6 +29,22 @@ DECISIONS_BASE ?= $(shell git rev-parse --verify --quiet origin/main >/dev/null 
 
 ISSUE_FORMS := $(filter-out .github/ISSUE_TEMPLATE/config.yml,$(wildcard .github/ISSUE_TEMPLATE/*.yml))
 
+HYGIENE = yamllint --strict . \
+	&& actionlint \
+	&& shellcheck scripts/*.sh tools/*.sh \
+	&& check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml \
+	&& check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml \
+	&& check-jsonschema --builtin-schema vendor.github-issue-forms $(ISSUE_FORMS) \
+	&& check-jsonschema --builtin-schema vendor.github-issue-config .github/ISSUE_TEMPLATE/config.yml \
+	&& check-jsonschema --schemafile schemas/template-meta.schema.json .template-meta.json
+
+# Long logs fill an agent's context window. `$(call logged,NAME,VARIABLE)` runs the command in VARIABLE, writes its
+# full output to .tools/logs/NAME.log and prints only the failing lines and the tail (scripts/trim_log.py). The exit
+# status is kept. CI prints everything (GitHub sets CI); so does `make <target> TRIM_LOGS=0`.
+TRIM_LOGS ?= $(if $(CI),0,1)
+logged = mkdir -p $(LOGS); set +e; ( set -e; $($(2)) ) > $(LOGS)/$(1).log 2>&1; status=$$?; set -e; \
+	python scripts/trim_log.py $(LOGS)/$(1).log --status $$status $(if $(filter 0,$(TRIM_LOGS)),--full); exit $$status
+
 .PHONY: help setup hygiene lint typecheck test check-decisions build ci fmt sync-skills check-skills clean
 
 help: ## Show this help
@@ -40,23 +57,16 @@ $(STAMP): tools/requirements.txt tools/install.sh
 	@touch $@
 
 hygiene: setup ## Check YAML, GitHub Actions, shell scripts and JSON schemas
-	yamllint --strict .
-	actionlint
-	shellcheck scripts/*.sh tools/*.sh
-	check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
-	check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
-	check-jsonschema --builtin-schema vendor.github-issue-forms $(ISSUE_FORMS)
-	check-jsonschema --builtin-schema vendor.github-issue-config .github/ISSUE_TEMPLATE/config.yml
-	check-jsonschema --schemafile schemas/template-meta.schema.json .template-meta.json
+	@$(call logged,hygiene,HYGIENE)
 
 lint: hygiene ## Lint (hygiene plus the stack linters)
-	$(STACK_LINT)
+	@$(call logged,lint,STACK_LINT)
 
 typecheck: setup ## Type check
-	$(STACK_TYPECHECK)
+	@$(call logged,typecheck,STACK_TYPECHECK)
 
 test: setup ## Run the tests
-	$(STACK_TEST)
+	@$(call logged,test,STACK_TEST)
 
 check-decisions: setup ## Fail if ARCHITECTURE.md changed without a record in docs/decisions/
 	python scripts/check_decisions.py --base "$(DECISIONS_BASE)"

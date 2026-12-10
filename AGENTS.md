@@ -28,6 +28,10 @@ Use `make`. Do not call the underlying tools directly; CI runs the same targets.
 
 Run `make ci` before every commit. Fix a failing check at its cause; never weaken or skip it.
 
+`make lint`, `make typecheck` and `make test` print only the failing lines and the tail. The full output is in
+`.tools/logs/<target>.log` (`hygiene`, `lint`, `typecheck` or `test`); read it only when the trimmed output is not enough.
+`TRIM_LOGS=0 make <target>` prints everything, and CI always does.
+
 ## Coding standards
 
 TODO(bootstrap): language and version, formatter, naming, error handling, logging.
