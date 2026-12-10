@@ -5,9 +5,36 @@
 1. Open an issue first for anything beyond a typo. Use the **Agent task** form for work an agent or a person can pick up, or **Bug report**.
 2. Branch from `main`. One logical change per branch.
 3. Run `make setup` once, then `make ci` before every commit. CI runs the same targets.
-4. Open a pull request. Fill in the template. Every pull request needs one approval; changes to critical paths
-   (`.github/`, workflows, rule files, security configuration; see [CODEOWNERS](.github/CODEOWNERS)) need a code owner.
+4. Open a pull request. Fill in the template. Who reviews: see [Review and critical paths](#review-and-critical-paths).
 5. Squash or rebase merge; history stays linear.
+
+## Review and critical paths
+
+Ordinary code needs one independent human reviewer; critical paths need a responsible team with a deputy.
+
+- Independent means: not the author and not the person who pushed the last commit. The repository ruleset enforces it.
+- A responsible team with a deputy means that the [CODEOWNERS](.github/CODEOWNERS) entry names a team and a deputy who can approve when the team is away.
+  A solo maintainer is both.
+- AI review (for example Copilot) is advisory and never counts as a review.
+
+Critical paths. Each has a CODEOWNERS entry, and a policy test keeps this list and CODEOWNERS in step:
+
+- `.github/`: workflows, issue forms, CODEOWNERS, Dependabot, agent skills and instructions
+- `.agents/`
+- `.claude/`
+- `AGENTS.md`
+- `CLAUDE.md`
+- `GEMINI.md`
+- `SECURITY.md`
+- `Makefile`
+- `tools/`
+- `scripts/ruleset-main.json`
+- `scripts/ruleset-main-team.json`
+- `scripts/apply-github-settings.sh`
+- `scripts/test_policy.py`: the policy tests that enforce the security rules
+- `scripts/test_adopt.py`
+- `scripts/test_template_only.py`
+- `.template-meta.json`
 
 ## Commits and pull requests
 

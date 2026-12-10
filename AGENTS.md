@@ -61,7 +61,7 @@ TODO(bootstrap): chosen framework (Spec Kit, OpenSpec, BMAD-METHOD or none), its
 
 - Branch from `main`. One logical change per commit. Imperative subject, at most 72 characters.
 - Open a pull request. Never push to `main`, never force-push, never approve or merge a pull request, including your own.
-- AI review is advisory. A human code owner approves and merges.
+- AI review is advisory. A human merges. Ordinary code needs one independent human reviewer; critical paths need a responsible team with a deputy. See `.github/CODEOWNERS`.
 
 ## Boundaries
 

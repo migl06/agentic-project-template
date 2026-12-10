@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+REVIEW_RULE = (
+    "Ordinary code needs one independent human reviewer; critical paths need a responsible team with a deputy."
+)
 RULESET_FILES = {"solo": "ruleset-main.json", "team": "ruleset-main-team.json"}
 SKIP_DIRS = {".git", ".tools", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache", ".ruff_cache"}
 FORBIDDEN_SECRET_PATTERNS = (
@@ -278,9 +281,32 @@ class GitHubConfigTests(unittest.TestCase):
             "/SECURITY.md",
             "/scripts/ruleset-main.json",
             "/scripts/ruleset-main-team.json",
+            "/scripts/test_policy.py",
         ):
             with self.subTest(path=path):
                 self.assertRegex(text, rf"(?m)^{re.escape(path)}\s+@\S+")
+
+    def test_the_review_rule_is_worded_the_same_in_every_rule_file(self) -> None:
+        for name in ("AGENTS.md", "CONTRIBUTING.md", ".github/CODEOWNERS"):
+            with self.subTest(file=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                flat = " ".join(re.sub(r"(?m)^#\s?", "", text).split())  # drop comment markers, join wrapped lines
+                self.assertIn(REVIEW_RULE, flat)
+        copilot = (ROOT / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
+        self.assertNotIn("code owner decides", copilot, "review ownership is defined once, in the review rule")
+
+    def critical_paths(self) -> list[str]:
+        text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        section = text.split("## Review and critical paths", 1)[1].split("\n## ", 1)[0]
+        return re.findall(r"(?m)^- `([^`]+)`", section)
+
+    def test_every_critical_path_in_contributing_has_a_codeowners_entry(self) -> None:
+        paths = self.critical_paths()
+        self.assertGreaterEqual(len(paths), 10, "CONTRIBUTING.md lists the critical paths as `- `path`` bullets")
+        codeowners = (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertRegex(codeowners, rf"(?m)^/{re.escape(path)}\s+@\S+")
 
     def test_dependabot_updates_github_actions(self) -> None:
         config = load_yaml(ROOT / ".github" / "dependabot.yml")

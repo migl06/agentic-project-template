@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - README intro and `SETUP.md` say that the template covers existing projects too (`project-adopt` skill).
+- One review rule in `AGENTS.md`, `CONTRIBUTING.md` and `CODEOWNERS`: ordinary code needs one independent human reviewer, critical paths need a responsible team
+  with a deputy. `CONTRIBUTING.md` lists the critical paths, the policy tests are among them, and a test keeps that list and `CODEOWNERS` in step.
 
 ## [1.0.0] - 2026-12-09
 
