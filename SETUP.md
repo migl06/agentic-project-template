@@ -1,6 +1,8 @@
 # Setup
 
 You created a repository from this template. An agent walks you through the setup; do not edit the placeholder files by hand first.
+Already have a project? Do not use this page: the template cannot be applied to an existing repository, so follow
+["Already have a project?"](README.md#already-have-a-project) in the README and run the `project-adopt` skill instead.
 
 ## 1. Start the guided setup
 
