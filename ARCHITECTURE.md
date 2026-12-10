@@ -1,7 +1,7 @@
 # Architecture
 
 > TODO(bootstrap): the `project-bootstrap` skill fills this file from the interview. Keep it short and current; record
-> decisions in `docs/adr/` (one file per decision) and link them here.
+> decisions in `docs/decisions/` (one file per decision) and link them here.
 
 ## 1. Context and goals
 

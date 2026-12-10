@@ -23,9 +23,12 @@ STACK_TYPECHECK = mypy scripts
 STACK_TEST      = python -m unittest discover -s scripts -p 'test_*.py'
 STACK_BUILD     = @echo "No build step configured yet (see AGENTS.md)."
 
+# Branch to compare with for the decision record check; empty skips it (no origin/main, or CI outside a pull request).
+DECISIONS_BASE ?= $(shell git rev-parse --verify --quiet origin/main >/dev/null && echo origin/main)
+
 ISSUE_FORMS := $(filter-out .github/ISSUE_TEMPLATE/config.yml,$(wildcard .github/ISSUE_TEMPLATE/*.yml))
 
-.PHONY: help setup hygiene lint typecheck test build ci fmt sync-skills check-skills clean
+.PHONY: help setup hygiene lint typecheck test check-decisions build ci fmt sync-skills check-skills clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -55,10 +58,13 @@ typecheck: setup ## Type check
 test: setup ## Run the tests
 	$(STACK_TEST)
 
+check-decisions: setup ## Fail if ARCHITECTURE.md changed without a record in docs/decisions/
+	python scripts/check_decisions.py --base "$(DECISIONS_BASE)"
+
 build: setup ## Build the project
 	$(STACK_BUILD)
 
-ci: lint typecheck test ## Everything CI runs
+ci: lint typecheck test check-decisions ## Everything CI runs
 
 fmt: setup ## Format the code
 	ruff format scripts

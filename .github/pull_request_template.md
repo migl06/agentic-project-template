@@ -11,6 +11,7 @@
 - [ ] `make ci` passes locally
 - [ ] Tests added or updated for every behavior change
 - [ ] Docs, `ARCHITECTURE.md` or the spec updated if behavior or design changed
+- [ ] Decision record in `docs/decisions/` linked in the summary, or: no architecture, dependency, API or schema change
 - [ ] `CHANGELOG.md` updated under `[Unreleased]` for user-visible changes
 
 ## Risk and rollback

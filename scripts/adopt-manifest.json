@@ -19,7 +19,8 @@
         ".github/CODEOWNERS",
         "SECURITY.md",
         "CONTRIBUTING.md",
-        "ARCHITECTURE.md"
+        "ARCHITECTURE.md",
+        "docs/decisions"
       ]
     },
     "automation": {

@@ -48,7 +48,10 @@ REQUIRED_FILES = (
     "README.md",
     "SECURITY.md",
     "SETUP.md",
+    "docs/decisions/README.md",
+    "docs/decisions/0000-template.md",
     "docs/github-settings.md",
+    "scripts/check_decisions.py",
     "scripts/apply-github-settings.sh",
     "scripts/ruleset-main.json",
 )

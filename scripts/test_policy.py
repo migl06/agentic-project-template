@@ -146,7 +146,7 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("merge_group", triggers(ci))
         self.assertIn("pull_request", triggers(ci))
         self.assertIn("ci-gate", ci["jobs"])
-        self.assertEqual(set(ci["jobs"]["ci-gate"]["needs"]), {"lint", "typecheck", "test"})
+        self.assertEqual(set(ci["jobs"]["ci-gate"]["needs"]), {"lint", "typecheck", "test", "decisions"})
 
     def test_copilot_setup_steps_is_one_minimal_job(self) -> None:
         workflow = load_yaml(ROOT / ".github" / "workflows" / "copilot-setup-steps.yml")
