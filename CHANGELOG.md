@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `make lint`, `make typecheck` and `make test` print only the failing lines, some context and the tail (`scripts/trim_log.py`) and keep
+  the full output in `.tools/logs/<target>.log`, so long logs do not fill an agent's context. CI and `TRIM_LOGS=0` print everything.
 - Decision records in `docs/decisions/` (README and template) and a CI job `decisions` (`make check-decisions`) that fails a pull request
   changing `ARCHITECTURE.md` without adding or changing a record. It skips until the bootstrap is completed.
 - `project-adopt` skill and `scripts/adopt.py` to bring an existing repository onto the template standards: dry run by default,
