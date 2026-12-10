@@ -35,6 +35,7 @@
       "description": "Branch ruleset and the script that applies repository security settings",
       "paths": [
         "scripts/ruleset-main.json",
+        "scripts/ruleset-main-team.json",
         "scripts/apply-github-settings.sh",
         "docs/github-settings.md"
       ]
