@@ -104,6 +104,18 @@ class TemplateStructureTests(unittest.TestCase):
         self.assertIn(".github/skills/project-bootstrap/SKILL.md", text)
 
 
+class CriticalPathTests(unittest.TestCase):
+    POLICY_TESTS = ("scripts/test_policy.py", "scripts/test_adopt.py", "scripts/test_template_only.py")
+
+    def test_the_policy_tests_are_critical_paths_with_an_owner(self) -> None:
+        codeowners = (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
+        contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        for path in self.POLICY_TESTS:
+            with self.subTest(path=path):
+                self.assertRegex(codeowners, rf"(?m)^/{re.escape(path)}\s+@\S+")
+                self.assertIn(f"- `{path}`", contributing)
+
+
 class QuarterlyWorkflowTests(unittest.TestCase):
     def setUp(self) -> None:
         self.workflow = load_yaml(ROOT / ".github" / "workflows" / "quarterly-template-check.yml")

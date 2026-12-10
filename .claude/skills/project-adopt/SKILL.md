@@ -66,7 +66,7 @@ Work through these one at a time and commit each as its own change.
    `.github/dependabot.yml`: delete the `pip` block for `/tools` (no such directory here) and enable the project's ecosystems.
    `.github/workflows/copilot-setup-steps.yml`: replace the Python setup and `make setup` step with the project's toolchain and dependency install; remove `cache-dependency-path: tools/requirements.txt`; keep one job named `copilot-setup-steps`, `contents: read`, timeout at most 59, no secrets.
    `.github/workflows/codeql.yml`: add the project's languages to the matrix (`actions` stays).
-5. **Collaboration files.** `CODEOWNERS`: list only the paths that exist here. `SECURITY.md`, `CONTRIBUTING.md`, `ARCHITECTURE.md`: adapt to the project, or delete the template version if the project has its own. Draft `ARCHITECTURE.md` from the code and mark open questions instead of guessing.
+5. **Collaboration files.** `CODEOWNERS`: list only the paths that exist here, and keep the critical paths list in `CONTRIBUTING.md` equal to it. `SECURITY.md`, `CONTRIBUTING.md`, `ARCHITECTURE.md`: adapt to the project, or delete the template version if the project has its own. Draft `ARCHITECTURE.md` from the code and mark open questions instead of guessing.
 6. **README.** Do not rewrite it. With a yes, add a short "Working with AI agents" section that links `AGENTS.md`. Keep an existing `CHANGELOG.md`; offer to create an Unreleased-only one if none exists.
 
 ## Phase 6: Spec-driven framework

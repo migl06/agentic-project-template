@@ -79,7 +79,7 @@ Work through the list, then run `make ci` and fix every failure at its cause.
    `copilot-setup-steps`, `contents: read`, a timeout of at most 59 minutes, and no secrets.
 7. `.github/dependabot.yml`: enable the project's package ecosystems, keep `github-actions` and the `/tools` pip block, delete unused blocks and the TODO.
 8. `.github/instructions/`: adapt the `applyTo` glob of `tests.instructions.md` to the stack. Add one short file per language or area only if it adds a rule the agent would not guess.
-9. `.github/CODEOWNERS`: replace `@migl06` with the project owner(s). Ask the user.
+9. `.github/CODEOWNERS`: replace `@migl06` with the responsible team and a deputy on each line (a solo maintainer lists themselves). Ask the user.
 10. `CHANGELOG.md`: reset to `## [Unreleased]` with one entry "Initial project setup from agentic-project-template v<template.version>". Remove the template release links.
 11. `SECURITY.md` and `CONTRIBUTING.md`: set the project name, supported versions and commands. `LICENSE`: ask for the license and holder (default: keep MIT).
 12. `.gitignore` and `.env.example` for the stack, if it uses environment variables.
@@ -137,7 +137,7 @@ Record the choice in `.template-meta.json` (`bootstrap.sdd_framework`: `spec-kit
 
 ## Phase 6: Clean up and verify
 
-1. Read `template_only_paths` in `.template-meta.json`, show the list and, after a yes, delete those files (`git rm -r`; this includes the `project-adopt` skill, which is only for retrofitting existing repositories). Offer to delete `SETUP.md` too.
+1. Read `template_only_paths` in `.template-meta.json`, show the list and, after a yes, delete those files (`git rm -r`; this includes the `project-adopt` skill, which is only for retrofitting existing repositories). Offer to delete `SETUP.md` too. Remove the lines for `scripts/test_adopt.py` and `scripts/test_template_only.py` from `.github/CODEOWNERS` and from the critical paths list in `CONTRIBUTING.md`.
    Ask whether to keep `.github/agentic-workflows/` (an inactive example). Keep the project-bootstrap skill so the bootstrap can be re-run; mention that the user can delete it.
 2. Set `bootstrap.completed` to true and `bootstrap.completed_at` to today in `.template-meta.json`.
 3. Run `make ci` and `make check-skills`. Run `grep -rn "TODO(bootstrap)" . --exclude-dir=.git --exclude-dir=.tools --exclude-dir=skills`. Both must come back clean.

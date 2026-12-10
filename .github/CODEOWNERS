@@ -1,6 +1,8 @@
-# Critical paths. The repository ruleset requires a review from a code owner for every change here.
-# Deliberately no catch-all `*` line: ordinary code needs one approval, not an owner.
-# Replace @migl06 with your user or team. Later matching lines take precedence.
+# Ordinary code needs one independent human reviewer; critical paths need a responsible team with a deputy.
+# The repository ruleset requires a review from a code owner for every change to a path below (the critical paths listed in
+# CONTRIBUTING.md). Deliberately no catch-all `*` line: ordinary code needs no owner.
+# Replace @migl06 with your responsible team and add the deputy on the same line; any one owner can approve.
+# Later matching lines take precedence.
 
 /.github/                          @migl06
 /.github/workflows/                @migl06
@@ -22,4 +24,7 @@
 /scripts/ruleset-main.json         @migl06
 /scripts/ruleset-main-team.json    @migl06
 /scripts/apply-github-settings.sh  @migl06
+/scripts/test_policy.py            @migl06
+/scripts/test_adopt.py             @migl06
+/scripts/test_template_only.py     @migl06
 /.template-meta.json               @migl06
