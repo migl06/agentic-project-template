@@ -63,6 +63,15 @@ TODO(bootstrap): chosen framework (Spec Kit, OpenSpec, BMAD-METHOD or none), its
 - Open a pull request. Never push to `main`, never force-push, never approve or merge a pull request, including your own.
 - AI review is advisory. A human merges. Ordinary code needs one independent human reviewer; critical paths need a responsible team with a deputy. See `.github/CODEOWNERS`.
 
+## Work assignment
+
+- One active issue has one responsible person and one writing agent. One writer has one branch and one worktree, clone or cloud workspace.
+  Read-only research and review may run in parallel. Branch and PR reference the issue (`Closes #N`).
+- Start: check that the issue is assigned to you and that no other open branch or PR exists for the change, then set `In progress` before the first edit.
+- Blocked: if you must leave the issue's write area, or the task contradicts an earlier decision, stop, set `Blocked` and ask one decision question.
+- Done: the human merge closes the issue. Never close an issue yourself. Abort: remove the assignment and leave a short handoff comment.
+- Use a token scoped to issues and pull requests, never a personal admin token. Status board and stale claims: see `CONTRIBUTING.md`.
+
 ## Boundaries
 
 - Ask first: new dependency, schema or API change, any change under a path in `.github/CODEOWNERS`, deleting files.

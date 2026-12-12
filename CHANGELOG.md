@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Team permission profile: `scripts/apply-github-settings.sh --profile team` applies `scripts/ruleset-main-team.json` (same rules, no bypass actor, one independent
   approval). `docs/github-settings.md` describes both profiles and what each agent type (Copilot, Claude Code, Codex, Gemini CLI) may read, write and reach.
   The solo profile is unchanged and stays the default.
+- Work-assignment protocol: the Agent task form asks for responsible person and writing agent, write area and dependencies; `AGENTS.md` has a short
+  "Work assignment" section (one writer per issue, issue lifecycle, stop and ask when leaving the write area); `CONTRIBUTING.md` documents the status board, handoff and stale claims.
 
 ### Changed
 

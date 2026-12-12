@@ -27,6 +27,26 @@ body:
         - [ ] `make ci` passes
     validations:
       required: true
+  - type: input
+    id: responsible
+    attributes:
+      label: Responsible person and writing agent
+      description: One person and one writing agent per active issue. The person assigns the issue before the agent starts.
+      placeholder: "@alice with Claude Code"
+  - type: textarea
+    id: write-area
+    attributes:
+      label: Write area
+      description: The paths this task may change. An agent that must leave this area stops and asks.
+      placeholder: |
+        - src/auth/
+        - tests/test_auth.py
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Issues, pull requests or interface contracts (one example plus one test) that must exist first.
+      placeholder: "Needs #12 merged. Contract: tests/contract/test_customer_api.py"
   - type: textarea
     id: constraints
     attributes:

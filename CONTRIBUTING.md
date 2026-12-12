@@ -49,6 +49,25 @@ Critical paths. Each has a CODEOWNERS entry, and a policy test keeps this list a
 - Agents open pull requests; they do not push to `main`, approve or merge. AI review (for example Copilot) is advisory only.
 - Disclose AI assistance in the pull request. You are responsible for every line you submit, whoever wrote it.
 
+## Several people and agents
+
+The Agent task form asks for the responsible person and writing agent, the write area and the dependencies. The rules agents follow are in "Work assignment" in [AGENTS.md](AGENTS.md).
+
+Status board (a GitHub Project with a `Status` field). Each active issue shows the responsible person, the next step and the blocker.
+
+| Status | Meaning |
+| --- | --- |
+| `Ready` | Described and unassigned or waiting to start |
+| `In progress` | Assigned, with a branch; set by the agent before the first edit |
+| `Review` | Pull request open; moves here automatically through `Closes #N` (Project workflow) |
+| `Done` | The human merge closed the issue |
+| `Blocked` | The agent or person waits for a decision; the issue holds one question and says who decides |
+
+- Takeover: another person takes an issue over only after a visible handoff comment from the current one.
+- Stale claim: an `In progress` issue with no commit or PR activity for 24 hours is flagged as stale. The responsible person releases it or says why it stays.
+- Token: an agent updates issues and pull requests with a token scoped to those, never a personal admin token ([agent permissions](docs/github-settings.md#agent-permissions)).
+- No merge queue yet. Add one only when several finished PRs regularly compete for integration; `ci.yml` already supports `merge_group`.
+
 ## Specifications
 
 If the project uses a spec-driven framework (see "Spec-driven workflow" in `AGENTS.md`), a non-trivial change starts with a spec,
