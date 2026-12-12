@@ -47,6 +47,7 @@ Critical paths. Each has a CODEOWNERS entry, and a policy test keeps this list a
 
 - Agents follow [AGENTS.md](AGENTS.md). It is the only place for agent rules.
 - Agents open pull requests; they do not push to `main`, approve or merge. AI review (for example Copilot) is advisory only.
+- Open the pull request as a draft and mark it ready only when it is reviewable. The ruleset requests a Copilot review on every push to a non-draft pull request, so early pushes cost review time. Token-saving rules: "Token use" in [AGENTS.md](AGENTS.md).
 - Disclose AI assistance in the pull request. You are responsible for every line you submit, whoever wrote it.
 
 ## Several people and agents

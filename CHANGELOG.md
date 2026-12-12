@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Work-assignment protocol: the Agent task form asks for responsible person and writing agent, write area and dependencies; `AGENTS.md` has a short
   "Work assignment" section (one writer per issue, issue lifecycle, stop and ask when leaving the write area); `CONTRIBUTING.md` documents the status board, handoff and stale claims.
 - Shared-interface procedure: one named owner per API, schema, migration or lockfile, and a contract (one example plus one test) before parallel work starts. Stated in `AGENTS.md` and `CONTRIBUTING.md`.
+- Token-saving rules: a "Token use" section in `AGENTS.md` (start context, handoff notes only on block, handoff or review, checks as scripts) and a draft-PR rule in `CONTRIBUTING.md` and the pull request template.
 
 ### Changed
 

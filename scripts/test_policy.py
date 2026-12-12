@@ -205,6 +205,13 @@ class AgentRuleFileTests(unittest.TestCase):
         self.assertRegex(contributing, r"(?m)^### Shared interfaces$")
         self.assertIn("one example plus one test", contributing)
 
+    def test_token_saving_and_draft_pr_rules_are_stated(self) -> None:
+        agents = self.read("AGENTS.md")
+        self.assertRegex(agents, r"(?m)^## Token use$")
+        self.assertIn("state, decision, open question, next step", agents)
+        for relative in ("AGENTS.md", "CONTRIBUTING.md", ".github/pull_request_template.md"):
+            self.assertRegex(self.read(relative).lower(), r"draft", relative)
+
     def test_other_agent_files_only_point_to_agents_md(self) -> None:
         claude = self.read("CLAUDE.md")
         self.assertIn("@AGENTS.md", claude)

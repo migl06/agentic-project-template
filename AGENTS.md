@@ -73,6 +73,14 @@ TODO(bootstrap): chosen framework (Spec Kit, OpenSpec, BMAD-METHOD or none), its
 - Shared interface (API, schema, migration, lockfile): the issue names one owner. Parallel work starts only after the contract exists as one example plus one test, linked under Dependencies.
 - Use a token scoped to issues and pull requests, never a personal admin token. Status board and stale claims: see `CONTRIBUTING.md`.
 
+## Token use
+
+- Start context: these rules, the assigned issue, its code anchors and the interface contract. Load `ARCHITECTURE.md` and specs only when the task needs them.
+- The issue is the task's short-term memory; this file holds only lasting rules.
+- Write a handoff note only on block, handoff or review: state, decision, open question, next step. Never copy chat logs.
+- Run lint, tests and status checks as scripts or CI (`make`), not as prose.
+- Work in a draft pull request and mark it ready only when it is reviewable: the ruleset requests Copilot review on every push to a non-draft PR.
+
 ## Boundaries
 
 - Ask first: new dependency, schema or API change, any change under a path in `.github/CODEOWNERS`, deleting files.

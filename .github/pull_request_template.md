@@ -1,3 +1,5 @@
+<!-- Open this as a draft. Mark it ready only when it is reviewable: Copilot review runs on every push to a non-draft PR. -->
+
 ## Summary
 
 <!-- What changes and why, in one to three sentences. Link the issue: Closes #123 -->
