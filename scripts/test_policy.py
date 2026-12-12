@@ -186,6 +186,22 @@ class AgentRuleFileTests(unittest.TestCase):
         for command in ("make setup", "make lint", "make typecheck", "make test", "make ci"):
             self.assertIn(command, text)
 
+    def test_agents_md_states_the_work_assignment_rules(self) -> None:
+        text = self.read("AGENTS.md")
+        self.assertRegex(text, r"(?m)^## Work assignment$")
+        for phrase in (
+            "one writing agent",
+            "`In progress`",
+            "`Blocked`",
+            "Never close an issue yourself",
+            "never a personal admin token",
+        ):
+            self.assertIn(phrase, text)
+        contributing = self.read("CONTRIBUTING.md")
+        for status in ("Ready", "In progress", "Review", "Done", "Blocked"):
+            self.assertIn(f"`{status}`", contributing)
+        self.assertIn("24 hours", contributing)
+
     def test_other_agent_files_only_point_to_agents_md(self) -> None:
         claude = self.read("CLAUDE.md")
         self.assertIn("@AGENTS.md", claude)
@@ -319,7 +335,19 @@ class GitHubConfigTests(unittest.TestCase):
     def test_issue_forms(self) -> None:
         agent_task = load_yaml(ROOT / ".github" / "ISSUE_TEMPLATE" / "agent-task.yml")
         ids = {item.get("id") for item in agent_task["body"] if item["type"] != "markdown"}
-        self.assertLessEqual({"goal", "acceptance", "constraints", "out-of-scope", "anchors"}, ids)
+        self.assertLessEqual(
+            {
+                "goal",
+                "acceptance",
+                "constraints",
+                "out-of-scope",
+                "anchors",
+                "responsible",
+                "write-area",
+                "dependencies",
+            },
+            ids,
+        )
         required = {
             item["id"]
             for item in agent_task["body"]
