@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared-interface procedure: one named owner per API, schema, migration or lockfile, and a contract (one example plus one test) before parallel work starts. Stated in `AGENTS.md` and `CONTRIBUTING.md`.
 - Token-saving rules: a "Token use" section in `AGENTS.md` (start context, handoff notes only on block, handoff or review, checks as scripts) and a draft-PR rule in `CONTRIBUTING.md` and the pull request template.
 - `project-bootstrap` now sets a real build (added to `make ci` and CI), adds the project's languages to CodeQL, runs a probe pull request that must be blocked without an independent approval, and lists applied and manual GitHub settings in the final report.
+- `docs/intentic-evaluation.md` (desk review, run still open), `docs/team-pilot.md` (pilot checklist and log) and decision record 0001 (proposed: no shared memory or path locks yet).
 
 ### Changed
 
