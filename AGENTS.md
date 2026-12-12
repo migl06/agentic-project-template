@@ -70,6 +70,7 @@ TODO(bootstrap): chosen framework (Spec Kit, OpenSpec, BMAD-METHOD or none), its
 - Start: check that the issue is assigned to you and that no other open branch or PR exists for the change, then set `In progress` before the first edit.
 - Blocked: if you must leave the issue's write area, or the task contradicts an earlier decision, stop, set `Blocked` and ask one decision question.
 - Done: the human merge closes the issue. Never close an issue yourself. Abort: remove the assignment and leave a short handoff comment.
+- Shared interface (API, schema, migration, lockfile): the issue names one owner. Parallel work starts only after the contract exists as one example plus one test, linked under Dependencies.
 - Use a token scoped to issues and pull requests, never a personal admin token. Status board and stale claims: see `CONTRIBUTING.md`.
 
 ## Boundaries

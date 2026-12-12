@@ -68,6 +68,15 @@ Status board (a GitHub Project with a `Status` field). Each active issue shows t
 - Token: an agent updates issues and pull requests with a token scoped to those, never a personal admin token ([agent permissions](docs/github-settings.md#agent-permissions)).
 - No merge queue yet. Add one only when several finished PRs regularly compete for integration; `ci.yml` already supports `merge_group`.
 
+### Shared interfaces
+
+Two agents on separate branches can both pass CI and still disagree, for example `customer_id` against `customerId`. Shared APIs, database schemas, migrations and lockfiles therefore have one owner before parallel work starts.
+
+1. Before work touches a shared API, schema, migration or lockfile, the issue names one owner for it. Only the owner changes it; others ask the owner.
+2. The owner agrees the contract first: one example plus one test, merged or linked in the issue. Both sides start in parallel only after that.
+3. The `Dependencies` field of every dependent issue links the contract.
+4. Before starting any task, check for an open issue or branch for the same change.
+
 ## Specifications
 
 If the project uses a spec-driven framework (see "Spec-driven workflow" in `AGENTS.md`), a non-trivial change starts with a spec,

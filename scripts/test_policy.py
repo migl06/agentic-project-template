@@ -201,6 +201,9 @@ class AgentRuleFileTests(unittest.TestCase):
         for status in ("Ready", "In progress", "Review", "Done", "Blocked"):
             self.assertIn(f"`{status}`", contributing)
         self.assertIn("24 hours", contributing)
+        self.assertIn("Shared interface", text)
+        self.assertRegex(contributing, r"(?m)^### Shared interfaces$")
+        self.assertIn("one example plus one test", contributing)
 
     def test_other_agent_files_only_point_to_agents_md(self) -> None:
         claude = self.read("CLAUDE.md")
