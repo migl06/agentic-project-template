@@ -71,11 +71,14 @@ Work through the list, then run `make ci` and fix every failure at its cause.
 1. `README.md`: replace the template text with the project README, using `references/readme-skeleton.md`.
 2. `ARCHITECTURE.md`: fill all sections from the interview. Where the user did not decide yet, write the open question instead of inventing an answer.
 3. `AGENTS.md`: replace every `TODO(bootstrap)`. Keep it under 120 lines, imperative and concrete. Keep the template's Security, Git and Boundaries rules; extend them, do not remove them.
-4. `Makefile`: replace the `STACK_*` commands with the project's real lint, type check, test and build commands. Keep the target names, `hygiene`, `ci` and `help`.
+4. `Makefile`: replace the `STACK_*` commands with the project's real lint, type check, test and build commands, including `STACK_BUILD` (the placeholder only prints a message). Keep the target names, `hygiene`, `ci` and `help`.
+   Add `build` to the prerequisites of `ci` and give `ci.yml` a `build` job that `ci-gate` needs, unless the project has nothing to build; then say so in the final report.
+   Without this, `make ci` checks the code but never the product build.
 5. `.github/workflows/ci.yml`: replace the Python setup with the stack's toolchain. Keep the jobs `lint`, `typecheck`, `test`, `ci-gate`, the `merge_group` trigger,
    permissions, timeouts and concurrency. Pin every new action to a full commit SHA with a version comment (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`;
    dereference annotated tags). `make hygiene` needs Python, so keep a Python setup step.
-6. `.github/workflows/codeql.yml`: set the matrix languages. `.github/workflows/copilot-setup-steps.yml`: install the stack's toolchain; keep exactly one job named
+6. `.github/workflows/codeql.yml`: replace the `TODO(bootstrap)` comment with one matrix entry per project language (`language` and `build-mode`; compiled languages need `autobuild` or `manual`).
+   Until you do, CodeQL scans only the GitHub Actions files. `.github/workflows/copilot-setup-steps.yml`: install the stack's toolchain; keep exactly one job named
    `copilot-setup-steps`, `contents: read`, a timeout of at most 59 minutes, and no secrets.
 7. `.github/dependabot.yml`: enable the project's package ecosystems, keep `github-actions` and the `/tools` pip block, delete unused blocks and the TODO.
 8. `.github/instructions/`: adapt the `applyTo` glob of `tests.instructions.md` to the stack. Add one short file per language or area only if it adds a rule the agent would not guess.
@@ -148,7 +151,22 @@ Record the choice in `.template-meta.json` (`bootstrap.sdd_framework`: `spec-kit
 Offer to apply the repository governance with `scripts/apply-github-settings.sh --dry-run`, then for real after a yes (needs admin rights on the new repository).
 Point to `docs/github-settings.md` for the steps that cannot be automated. The ruleset requires the `ci-gate` check, so CI must have run once on the default branch.
 
+### Probe pull request
+
+A green template is not proof that this repository blocks bad merges. After the ruleset is applied, offer a harmless probe and run it only after a yes for that exact action:
+
+1. Branch `probe/branch-protection` from the default branch, add one file `probe.txt` with the text "branch protection probe", push, and open a pull request with `gh pr create`.
+2. Read the state with `gh pr view <n> --json mergeStateStatus,reviewDecision`. Without an independent approval it must be `BLOCKED` (review required). Never attempt the merge, never use `--admin`.
+3. Check that the required check is in place: `gh api repos/<owner>/<repo>/rules/branches/<default-branch> --jq '.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context'` must list `ci-gate`.
+4. Close the pull request and delete the branch: `gh pr close <n> --delete-branch`. Record the result (blocked or not, and the reason) for the final report.
+
+If the probe is not blocked, say so first in the final report and do not call the repository protected.
+
 ## Final report
 
-Summarize in under 15 lines: what was filled, which framework was initialized and its first prompt, commits made (not pushed), what is left manual, and
-whether the template review happened.
+Summarize in under 20 lines: what was filled, which framework was initialized and its first prompt, commits made (not pushed), what is left manual, and
+whether the template review happened. Also list:
+
+- which settings from `docs/github-settings.md` were applied and which are still manual,
+- the CodeQL languages and the real build and test commands now in the `Makefile`,
+- the probe pull request result, or that it was skipped.

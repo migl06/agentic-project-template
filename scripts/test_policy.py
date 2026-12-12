@@ -266,6 +266,19 @@ class SkillTests(unittest.TestCase):
                     found = {p.relative_to(copy): p.read_bytes() for p in copy.rglob("*") if p.is_file()}
                     self.assertEqual(found, reference, "run `make sync-skills`")
 
+    def test_bootstrap_verifies_protection_build_and_codeql(self) -> None:
+        text = (ROOT / ".agents" / "skills" / "project-bootstrap" / "SKILL.md").read_text(encoding="utf-8")
+        for phrase in (
+            "STACK_BUILD",
+            "codeql.yml",
+            "Probe pull request",
+            "BLOCKED",
+            "ci-gate",
+            "never use `--admin`",
+            "still manual",
+        ):
+            self.assertIn(phrase, text)
+
     def test_skill_frontmatter_is_valid(self) -> None:
         for skill in self.SKILLS:
             for location in self.LOCATIONS:
