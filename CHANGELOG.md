@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The solo profile is unchanged and stays the default.
 - Work-assignment protocol: the Agent task form asks for responsible person and writing agent, write area and dependencies; `AGENTS.md` has a short
   "Work assignment" section (one writer per issue, issue lifecycle, stop and ask when leaving the write area); `CONTRIBUTING.md` documents the status board, handoff and stale claims.
+- Shared-interface procedure: one named owner per API, schema, migration or lockfile, and a contract (one example plus one test) before parallel work starts. Stated in `AGENTS.md` and `CONTRIBUTING.md`.
 
 ### Changed
 
