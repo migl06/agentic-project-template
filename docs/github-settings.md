@@ -28,7 +28,7 @@ Apply the ruleset last. From then on, every change to `main` needs a pull reques
 | Allowed actions | GitHub-owned only; full commit SHA pinning required | Supply-chain control |
 | Fork pull requests | Approval required from every outside contributor | No free compute or secrets for strangers |
 | Merge options | squash and rebase; merged branches deleted; no wiki or projects | Linear, tidy history |
-| Labels | `agent-task`, `bug`, `template-update`, `dependencies` | Used by issue forms and workflows |
+| Labels | the kind, difficulty and topic labels of "Issue labels" in `AGENTS.md` | Say what an issue is and who can take it; used by issue forms and workflows |
 
 ## Manual or plan-dependent
 

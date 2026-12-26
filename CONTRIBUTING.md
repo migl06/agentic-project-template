@@ -3,6 +3,7 @@
 ## Workflow
 
 1. Open an issue first for anything beyond a typo. Use the **Agent task** form for work an agent or a person can pick up, or **Bug report**.
+   Give it one kind and one difficulty label ("Issue labels" in [AGENTS.md](AGENTS.md)).
 2. Branch from `main`. One logical change per branch.
 3. Run `make setup` once, then `make ci` before every commit. CI runs the same targets.
 4. Open a pull request. Fill in the template. Who reviews: see [Review and critical paths](#review-and-critical-paths).
@@ -48,7 +49,7 @@ Critical paths. Each has a CODEOWNERS entry, and a policy test keeps this list a
 - Agents follow [AGENTS.md](AGENTS.md). It is the only place for agent rules.
 - Agents open pull requests; they do not push to `main`, approve or merge. AI review (for example Copilot) is advisory only.
 - Open the pull request as a draft and mark it ready only when it is reviewable. The ruleset requests a Copilot review on every push to a non-draft pull request, so early pushes cost review time. Token-saving rules: "Token use" in [AGENTS.md](AGENTS.md).
-- Disclose AI assistance in the pull request. You are responsible for every line you submit, whoever wrote it.
+- AI tools are never named as author or co-author. You are responsible for every line you submit, whoever wrote it.
 
 ## Several people and agents
 

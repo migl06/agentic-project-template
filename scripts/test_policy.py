@@ -186,6 +186,14 @@ class AgentRuleFileTests(unittest.TestCase):
         for command in ("make setup", "make lint", "make typecheck", "make test", "make ci"):
             self.assertIn(command, text)
 
+    def test_settings_script_creates_every_issue_label(self) -> None:
+        section = self.read("AGENTS.md").split("## Issue labels")[1].split("## Work assignment")[0]
+        labels = re.findall(r"(?m)^\| `([^`]+)` \|", section) + ["needs-human"]
+        script = self.read("scripts/apply-github-settings.sh")
+        for label in labels:
+            with self.subTest(label=label):
+                self.assertIn(f'"{label}|', script)
+
     def test_agents_md_states_the_work_assignment_rules(self) -> None:
         text = self.read("AGENTS.md")
         self.assertRegex(text, r"(?m)^## Work assignment$")

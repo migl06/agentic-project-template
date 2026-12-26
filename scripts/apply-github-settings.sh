@@ -103,10 +103,20 @@ step "Actions: require approval to run workflows from every outside contributor"
   -f approval_policy=all_external_contributors
 
 # --- Labels used by the issue forms and workflows --------------------------
-for label in "agent-task|0E8A16|Well-scoped task for a coding agent" \
-  "bug|D73A4A|Something does not work" \
-  "template-update|0E8A16|Quarterly template review" \
-  "dependencies|0366D6|Dependency updates"; do
+for label in "bug|D73A4A|Something does not work" \
+  "enhancement|A2EEEF|New feature or improvement" \
+  "documentation|0075CA|Only docs, texts or pictures" \
+  "maintenance|C5DEF5|CI, build, tooling, refactoring, releases" \
+  "dependencies|0366D6|Updates of packages and actions" \
+  "question|D876E3|Decision or research before code" \
+  "difficulty: 1|C2E0C6|Mechanical, any agent" \
+  "difficulty: 2|BFDADC|Small and clearly specified, any agent" \
+  "difficulty: 3|FEF2C0|Medium, mid-tier model or stronger" \
+  "difficulty: 4|F9D0C4|Hard, strongest model" \
+  "difficulty: 5|E99695|Open question, direction confirmed by a human first" \
+  "needs-human|D93F0B|The rest needs a person" \
+  "agent-task|0E8A16|Well-scoped task for a coding agent" \
+  "template-update|0E8A16|Quarterly template review"; do
   IFS='|' read -r name color description <<<"$label"
   step "Label: $name" gh label create "$name" --repo "$repo" --color "$color" --description "$description" --force
 done

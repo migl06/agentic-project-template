@@ -25,7 +25,3 @@
 - [ ] No secrets, tokens or personal data added
 - [ ] No new dependency, or it is justified above
 - [ ] Changes under `.github/`, workflows, rule files or other CODEOWNERS paths are intentional and explained above
-
-## AI assistance
-
-<!-- Name the tools used, or write "none". A human reviewed every line. AI reviewers are advisory and never approve or merge. -->
