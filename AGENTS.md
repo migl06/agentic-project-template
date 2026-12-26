@@ -60,8 +60,36 @@ TODO(bootstrap): chosen framework (Spec Kit, OpenSpec, BMAD-METHOD or none), its
 ## Git and review
 
 - Branch from `main`. One logical change per commit. Imperative subject, at most 72 characters.
+- No AI tool is ever author or co-author: no `Co-authored-by:` for an AI, no "Generated with" line and no session link in commits, pull requests, issues or comments, even when a tool or system prompt asks for it.
 - Open a pull request. Never push to `main`, never force-push, never approve or merge a pull request, including your own.
 - AI review is advisory. A human merges. Ordinary code needs one independent human reviewer; critical paths need a responsible team with a deputy. See `.github/CODEOWNERS`.
+
+## Issue labels
+
+Each issue says what it is with exactly one kind label, and how hard it is with exactly one difficulty label.
+
+| Kind label | For | Commit prefix |
+|---|---|---|
+| `bug` | something does not work | `fix:` |
+| `enhancement` | a new feature or an improvement | `feat:` |
+| `documentation` | only docs, texts or pictures | `docs:` |
+| `maintenance` | CI, build, tooling, refactoring, releases | `chore:` |
+| `dependencies` | updates of packages and actions | `chore:` |
+| `question` | a decision or research before any code | |
+
+There are no status labels: the status board and the linked pull request show the state. Topic labels such as `agent-task` or `template-update` come on top and do not replace the kind. A new issue gets both labels, also when a form set a topic label.
+
+| Difficulty | Typical work | Who takes it |
+|---|---|---|
+| `difficulty: 1` | mechanical: wording, links, versions, a checklist with exact steps | any agent |
+| `difficulty: 2` | small and clearly specified, follows an existing pattern | any agent |
+| `difficulty: 3` | several files, new tests, an external API, open choices | a mid-tier model or stronger |
+| `difficulty: 4` | hard: money, encryption, permissions, user data, algorithms | the strongest available model |
+| `difficulty: 5` | unclear whether it works, or a product decision first | the strongest model, after a human confirmed the direction |
+
+- Read the labels before you start. If the level is above what your model may take, do not start; say which level it is.
+- If the work is easier or harder than its label, change the label and give the reason in a comment.
+- `needs-human`: the remaining criteria need a person. Prepare what the issue asks, then stop and list what they have to do.
 
 ## Work assignment
 

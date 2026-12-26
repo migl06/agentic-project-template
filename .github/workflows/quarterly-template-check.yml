@@ -80,7 +80,8 @@ jobs:
             exit 0
           fi
           gh label create template-update --repo "$REPO" --color 0E8A16 --description "Quarterly template review" --force
+          gh label create maintenance --repo "$REPO" --color C5DEF5 --description "CI, build, tooling, refactoring, releases" --force
           gh issue create --repo "$REPO" \
             --title "Quarterly template check $(date -u +%F)" \
-            --label template-update \
+            --label template-update,maintenance \
             --body-file report.md

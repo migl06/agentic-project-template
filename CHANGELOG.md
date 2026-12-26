@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Issue labels: every issue gets one kind (`bug`, `enhancement`, `documentation`, `maintenance`, `dependencies`, `question`) and one
+  `difficulty: 1` to `5`, plus `needs-human` where it applies. Rules in `AGENTS.md`; `scripts/apply-github-settings.sh` creates the labels.
 - `make lint`, `make typecheck` and `make test` print only the failing lines, some context and the tail (`scripts/trim_log.py`) and keep
   the full output in `.tools/logs/<target>.log`, so long logs do not fill an agent's context. CI and `TRIM_LOGS=0` print everything.
 - Decision records in `docs/decisions/` (README and template) and a CI job `decisions` (`make check-decisions`) that fails a pull request
@@ -27,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- AI tools are no longer named in commits or pull requests; the "AI assistance" section of the pull request template is gone.
 - README intro and `SETUP.md` say that the template covers existing projects too (`project-adopt` skill).
 - One review rule in `AGENTS.md`, `CONTRIBUTING.md` and `CODEOWNERS`: ordinary code needs one independent human reviewer, critical paths need a responsible team
   with a deputy. `CONTRIBUTING.md` lists the critical paths, the policy tests are among them, and a test keeps that list and `CODEOWNERS` in step.
